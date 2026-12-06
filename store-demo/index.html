@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>חנות בטיחות אש</title>
+<title>כרם אביב</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -186,9 +186,9 @@ input:not([type=range]):not([type=checkbox]),select{font:inherit;font-size:16px;
 </style>
 </head>
 <body>
-<div class="demo">גרסת דמו: שם החנות והמחירים הם דוגמה, ואין חיוב אמיתי</div>
+<div class="demo">גרסת דמו: המחירים הם דוגמה, ואין חיוב אמיתי</div>
 <nav><div class="wrap">
-  <a class="logo" href="#top"><i><svg width="18" height="22" viewBox="0 0 18 22"><path d="M9 0c1 5 8 8 8 14a8 8 0 0 1-16 0c0-4 3-6 4-9 1 2 2 3 3 3 0-3 0-5 1-8z" fill="#ffd21f"/></svg></i>בטוח בבית</a>
+  <a class="logo" href="#top"><i><svg width="18" height="22" viewBox="0 0 18 22"><path d="M9 0c1 5 8 8 8 14a8 8 0 0 1-16 0c0-4 3-6 4-9 1 2 2 3 3 3 0-3 0-5 1-8z" fill="#ffd21f"/></svg></i><span>כרם אביב<small style="display:block;font-family:Heebo,sans-serif;font-size:12px;font-weight:500;color:var(--mute);line-height:1.1">בטיחות אש לבית ולעסק</small></span></a>
   <div class="links"><a href="#planner">מה הבית שלי צריך</a><a href="#shop">מוצרים</a><a href="#guide">מדריך התקנה</a><a href="#biz">לעסקים ושירותים</a><a href="#cases">מצבים מיוחדים</a><a href="#faq">שאלות</a></div>
   <button class="cartbtn" id="openCart" aria-label="פתח עגלה">עגלה <b id="count">0</b></button>
 </div></nav>
@@ -317,7 +317,7 @@ input:not([type=range]):not([type=checkbox]),select{font:inherit;font-size:16px;
 </div></section>
 
 <footer class="band"><div class="wrap">
-  <div><h3>בטוח בבית</h3><p>מוצרי בטיחות אש לבית, לרכב ולעסק קטן, עם המלצה מותאמת אישית.</p></div>
+  <div><h3>כרם אביב</h3><p>מוצרי בטיחות אש לבית, לרכב ולעסק קטן, עם המלצה מותאמת אישית.</p></div>
   <div><h3>שירות לקוחות</h3><p>טלפון: 03-555-0123</p><p>ימים א׳–ה׳, 9:00–17:00</p></div>
   <div><h3>מידע</h3><p>משלוחים תוך 2–4 ימי עסקים</p><p>תקנון · מדיניות פרטיות · הצהרת נגישות</p></div>
 </div></footer>
@@ -396,7 +396,7 @@ const P=[
  {id:'svcInstall',cat:'שירותים',name:'התקנת גלאים ומטפים בבית',price:250,unit:'לביקור',tag:'שירות',short:'טכנאי מגיע ומתקין את כל מה שקניתם, במקומות הנכונים, ובודק שכל גלאי עובד.',fit:'מי שלא רוצה לקדוח בתקרה בעצמו, ובתים של אנשים מבוגרים. המחיר כולל עד 8 פריטים.',spec:[['כולל','קידוח, התקנה, קישור של גלאים אלחוטיים ובדיקה'],['זמן','כשעה']],where:'אצלכם בבית.',not:'ברז ניתוק גז מתקין רק מתקין גז מוסמך, ולא כלול בשירות.',care:'—'},
  {id:'svcSurvey',cat:'שירותים',name:'סקר בטיחות אש לבית או לעסק קטן',price:350,unit:'לסקר',tag:'שירות',short:'טכנאי עובר על המבנה ומקבלים דוח כתוב: מה חסר, מה לא תקין ומה צריך לתקן קודם.',fit:'מי שעבר לבית חדש, ועד בית שרוצה תמונת מצב, ועסק קטן לפני ביקורת.',spec:[['כולל','סיור במבנה ודוח PDF עם תמונות'],['זמן','כשעה וחצי']],where:'אצלכם.',not:'לא מחליף יועץ בטיחות מוסמך שמכין תוכנית בטיחות לרישוי עסקים.',care:'—'}
 ];
-const S={id:'sub',name:'מנוי שנתי בטוח בבית',price:19,ico:'sub',unit:'לחודש'};
+const S={id:'sub',name:'מנוי שנתי כרם אביב',price:19,ico:'sub',unit:'לחודש'};
 P.forEach(p=>p.ico=p.id);
 const all=[...P,S];
 const find=id=>all.find(x=>x.id===id);
@@ -407,9 +407,9 @@ const FL=[
 ];
 let W={type:'apt',area:110,floors:1,beds:3,f:{gasCook:true,fry:false,bbq:false,ev:false,ebike:false,car:true,fire:false,gasHeat:false,office:false,garage:false,kids:true,elder:false,deaf:false,candles:true,smoke:false,install:false}};
 let cart={};
-try{cart=JSON.parse(localStorage.getItem('bb-cart')||'{}');const w=JSON.parse(localStorage.getItem('bb-w')||'null');if(w&&w.f)W=w}catch(e){}
+try{cart=JSON.parse(localStorage.getItem('ka-cart')||'{}');const w=JSON.parse(localStorage.getItem('ka-w')||'null');if(w&&w.f)W=w}catch(e){}
 for(const k in cart)if(!find(k))delete cart[k];
-const save=()=>{try{localStorage.setItem('bb-cart',JSON.stringify(cart));localStorage.setItem('bb-w',JSON.stringify(W))}catch(e){}};
+const save=()=>{try{localStorage.setItem('ka-cart',JSON.stringify(cart));localStorage.setItem('ka-w',JSON.stringify(W))}catch(e){}};
 $('#w-flags').innerHTML=FL.map(([k,l])=>`<label><input type="checkbox" id="f-${k}" data-f="${k}">${l}</label>`).join('');
 const recommend=()=>{
  const f=W.f,house=W.type!=='apt',perFloor=W.area/W.floors,R=[],T=[];
