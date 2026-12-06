@@ -7,20 +7,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday shop, confident and practical, like a good hardware brand
+/* VOICE everyday shop with a technician's authority: calm, exact, practical
    IDEA the red safety cabinet on a building wall: red field, white labels, yellow warning tape
-   PICTURE large illustrated kit (extinguisher, detector, blanket) standing on a shelf in the red hero
+   PICTURE the live home-needs planner: questions on one side, the recommended kit building up on the other
    COLOUR fire red #d3211a field, white, ink #17191c, safety yellow #ffd21f accent; night charcoal #121315
    TYPE Secular One display + Heebo text
-   LAYOUT laptop: nav, red hero with headline right and kit art left; product grid 4 cols; phone: stacked */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--ink:light-dark(#17191c,#f2f2f0);--soft:light-dark(#f4f2ef,#1c1d20);--line:light-dark(#e3e0dc,#2c2d31);--mute:light-dark(#5b5f66,#a7aab0);--red:#d3211a;--redd:#a8140f;--yel:#ffd21f;--card:light-dark(#fff,#18191c)}
+   LAYOUT red band with title, planner card spanning the width below it; catalog grid; floor-plan guide; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--ink:light-dark(#17191c,#f2f2f0);--soft:light-dark(#f5f3f0,#1b1c1f);--line:light-dark(#e3e0dc,#2d2e32);--mute:light-dark(#555a61,#a9acb2);--red:#d3211a;--redd:#a8140f;--yel:#ffd21f;--card:light-dark(#fff,#18191c);--ok:light-dark(#137a3a,#4fd17f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,Arial,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Secular One",Heebo,sans-serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Heebo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Secular One",Heebo,sans-serif;font-weight:400;line-height:1.12;margin:0;text-wrap:balance}
+h4{margin:0 0 4px;font-size:15px}
 a{color:inherit}
-button{font:inherit;cursor:pointer}
+button{font:inherit;cursor:pointer;color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
 .demo{background:var(--yel);color:#17191c;text-align:center;font-size:14px;padding:6px 16px;font-weight:500}
@@ -33,69 +34,130 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);fl
 .links a:hover{color:var(--ink)}
 .cartbtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:700}
 .cartbtn b{background:var(--yel);color:#17191c;border-radius:999px;min-width:24px;padding:0 6px;font-size:14px}
-.hero{background:var(--red);color:#fff;position:relative;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
-.hero h1{font-size:clamp(36px,5vw,56px)}
-.hero p{font-size:18px;max-width:30em;margin:16px 0 24px;color:#ffe9e7}
-.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--yel);color:#17191c;font-weight:800;font-size:17px;text-decoration:none}
-.cta.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff;margin-inline-start:8px}
-.facts{display:flex;gap:24px;flex-wrap:wrap;margin-top:28px;font-size:15px}
+.hero{background:var(--red);color:#fff;padding-bottom:120px}
+.hero .wrap{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.hero h1{font-size:clamp(34px,4.6vw,52px);max-width:15em}
+.hero p{font-size:18px;max-width:34em;margin:12px 0 0;color:#ffe9e7}
+.facts{display:grid;gap:8px;font-size:15px}
 .facts span{display:flex;gap:8px;align-items:center}
-.facts span::before{content:"";width:10px;height:10px;background:var(--yel);transform:rotate(45deg)}
-.art{position:relative;aspect-ratio:6/5}
-.art svg{width:100%;height:100%;display:block}
-.tape{height:18px;background:repeating-linear-gradient(-45deg,var(--yel) 0 18px,#17191c 18px 36px)}
-.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
-.head h2{font-size:clamp(28px,3.4vw,40px)}
+.facts span::before{content:"";width:9px;height:9px;background:var(--yel);transform:rotate(45deg);flex:none}
+.planner{margin-top:-100px;position:relative;z-index:2;padding-top:0}
+.pl{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px -20px rgb(0 0 0/.35);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);overflow:hidden}
+.q{padding:24px clamp(18px,2.4vw,32px);display:grid;gap:18px;align-content:start}
+.q h2{font-size:26px}
+.q .sub{margin:-10px 0 0;color:var(--mute);font-size:15px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fld{display:grid;gap:6px}
+.fld>span{font-weight:700;font-size:15px}
+.rng{display:flex;align-items:center;gap:12px}
+.rng output{font-weight:800;font-size:20px;white-space:nowrap;min-width:5.5em;text-align:left}
+input[type=range]{flex:1;accent-color:var(--red);height:32px}
+.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stp{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;width:max-content}
+.stp button{width:42px;height:42px;border:0;background:var(--soft);font-size:20px}
+.stp b{min-width:40px;text-align:center;font-size:18px}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+.tg label{display:flex;gap:10px;align-items:center;min-height:46px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px;line-height:1.3}
+.tg input{width:20px;height:20px;accent-color:var(--red);flex:none;margin:0}
+.tg label:has(input:checked){border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--card))}
+.res{background:var(--soft);padding:24px clamp(18px,2.4vw,32px);display:flex;flex-direction:column;gap:12px;border-inline-start:1px solid var(--line)}
+.res h3{font-size:22px}
+.reslist{display:grid;gap:8px;max-height:560px;overflow:auto;padding-inline-end:4px}
+.ri{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.ri .mini{width:44px;height:44px;border-radius:8px;background:var(--soft);display:grid;place-items:center}
+.ri .mini svg{width:72%;height:82%}
+.ri b{font-size:15px;line-height:1.3;display:block}
+.ri small{display:block;color:var(--mute);font-size:13px;line-height:1.4;margin-top:2px}
+.ri .pr{font-weight:800;white-space:nowrap;font-size:15px}
+.pri{font-size:13px;font-weight:700;border-radius:999px;padding:1px 8px;margin-inline-start:6px;white-space:nowrap}
+.p1{background:var(--red);color:#fff}.p2{background:var(--yel);color:#17191c}.p3{background:var(--line);color:var(--ink)}
+.tips{font-size:14px;color:var(--mute);margin:0;padding-inline-start:18px}
+.tips li{margin-bottom:4px}
+.restot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.restot .price{font-size:24px}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:800;font-size:17px;text-decoration:none}
+.cta:hover{background:var(--redd)}
+.cta.y{background:var(--yel);color:#17191c}
+.tape{height:14px;background:repeating-linear-gradient(-45deg,var(--yel) 0 14px,#17191c 14px 28px)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.head h2,.sec{font-size:clamp(28px,3.4vw,40px)}
+.head p{margin:6px 0 0;color:var(--mute);max-width:40em}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chips button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chips button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.card .pic{background:var(--soft);aspect-ratio:4/3;display:grid;place-items:center;position:relative}
-.card .pic svg{width:62%;height:82%}
+.card .pic{background:var(--soft);aspect-ratio:16/10;display:grid;place-items:center;position:relative;border:0;width:100%;padding:0}
+.card .pic svg{height:78%;width:60%}
 .tag{position:absolute;top:10px;inset-inline-start:10px;background:var(--yel);color:#17191c;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
 .card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
-.card h3{font-family:Heebo,sans-serif;font-weight:700;font-size:17px}
-.card p{margin:0;color:var(--mute);font-size:14px;flex:1}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.card h3{font-family:Heebo,sans-serif;font-weight:700;font-size:17px;line-height:1.3}
+.card p{margin:0;color:var(--mute);font-size:14px}
+.fit{font-size:14px;margin:0;flex:1}
+.fit b{color:var(--ok)}
+.more{background:none;border:0;padding:0;color:var(--red);font-weight:700;text-decoration:underline;font-size:14px;align-self:flex-start;min-height:32px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
 .price{font-weight:800;font-size:20px;white-space:nowrap}
 .price s{font-weight:400;font-size:14px;color:var(--mute);margin-inline-start:6px}
-.add{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:700}
+.add{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:700;white-space:nowrap}
 .add:hover{background:var(--redd)}
-.add:focus-visible,.cta:focus-visible,.cartbtn:focus-visible,.chips button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.kits{background:var(--soft)}
-.kitgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.kit{background:var(--card);border-radius:14px;padding:22px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-.kit.best{border:2px solid var(--red)}
-.kit h3{font-size:24px}
-.kit ul{margin:0;padding-inline-start:18px;color:var(--mute);flex:1}
-.kit .save{color:var(--red);font-weight:700;font-size:14px}
-.sub{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
-.sub h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:12px}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.guide{background:var(--soft)}
+.gl{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.plan svg{width:100%;height:auto;display:block}
+.plan svg text{font-family:Heebo,sans-serif}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;padding:8px 4px 0}
+.legend span{display:flex;gap:6px;align-items:center}
+.legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.rules{display:grid;gap:12px}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.rule p{margin:0;color:var(--mute);font-size:15px}
+.sit{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.sit article{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}
+.sit h3{font-size:20px;margin-bottom:6px}
+.sit ul{margin:0;padding-inline-start:18px;color:var(--mute);font-size:15px}
+.sit .warn{margin:10px 0 0;font-size:14px;font-weight:700;color:var(--red)}
+.cls{overflow-x:auto;margin-top:28px}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px;background:var(--card)}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:start;vertical-align:top}
+th{background:var(--soft);font-weight:700}
+td.c{text-align:center;font-size:18px}
+.yes{color:var(--ok);font-weight:800}.no{color:var(--red);font-weight:800}
+.sub2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
 .steps{display:grid;gap:12px}
 .step{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;background:var(--soft);border-radius:12px;padding:14px}
 .step b{width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:18px}
 .faq details{border-bottom:1px solid var(--line);padding:14px 0}
 .faq summary{font-weight:700;cursor:pointer;font-size:17px}
 .faq p{margin:8px 0 0;color:var(--mute)}
+.disc{font-size:14px;color:var(--mute);margin-top:18px}
 footer{background:#17191c;color:#d9d9d6}
 footer .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 footer h3{font-size:18px;color:#fff;margin-bottom:8px}
 footer p{margin:4px 0;font-size:15px}
-.drawer{position:fixed;inset:0;z-index:50;display:none}
-.drawer.open{display:block}
+.sheet{position:fixed;inset:0;z-index:50;display:none}
+.sheet.open{display:block}
 .shade{position:absolute;inset:0;background:rgb(0 0 0/.45)}
-.panel{position:absolute;top:0;bottom:0;inset-inline-end:0;width:min(420px,100%);background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 30px rgb(0 0 0/.3)}
-.panel header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
-.panel h2{font-size:24px}
-.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:22px}
-.items{flex:1;overflow:auto;padding:8px 20px}
-.it{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.it .mini{width:56px;height:56px;background:var(--soft);border-radius:10px;display:grid;place-items:center}
+.panel{position:absolute;top:0;bottom:0;inset-inline-end:0;width:min(460px,100%);background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 30px rgb(0 0 0/.3)}
+.panel.wide{width:min(640px,100%)}
+.panel header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
+.panel h2{font-size:22px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:22px;flex:none}
+.scrollp{flex:1;overflow:auto;padding:16px 20px}
+.pd .big{background:var(--soft);border-radius:12px;height:200px;display:grid;place-items:center;margin-bottom:14px}
+.pd .big svg{height:80%;width:50%}
+.pd dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0 0 14px;font-size:15px}
+.pd dt{color:var(--mute)}.pd dd{margin:0;font-weight:500}
+.pd section{margin-bottom:14px}
+.pd section p{margin:0;font-size:15px}
+.it{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .mini{width:52px;height:52px;background:var(--soft);border-radius:10px;display:grid;place-items:center}
 .it .mini svg{width:70%;height:80%}
 .qty{display:flex;align-items:center;gap:4px;margin-top:4px}
-.qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.qty button{width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:var(--card)}
 .empty{text-align:center;color:var(--mute);padding:40px 0}
 .sum{padding:16px 20px;border-top:1px solid var(--line);display:grid;gap:6px}
 .sum div{display:flex;justify-content:space-between}
@@ -105,139 +167,141 @@ footer p{margin:4px 0;font-size:15px}
 .bar i{display:block;height:100%;background:var(--red)}
 .pay{min-height:52px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:18px;margin-top:6px}
 .pay:disabled{opacity:.4;cursor:not-allowed}
-form{display:grid;gap:12px;padding:16px 20px;overflow:auto;flex:1}
-label{display:grid;gap:4px;font-weight:500;font-size:15px}
-input,select{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-input:focus,select:focus{outline:2px solid var(--red);border-color:var(--red)}
+form{display:grid;gap:12px}
+label.f{display:grid;gap:4px;font-weight:500;font-size:15px}
+input:not([type=range]):not([type=checkbox]),select{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .note{background:var(--soft);border-radius:10px;padding:12px;font-size:14px;color:var(--mute)}
 .done{padding:40px 24px;text-align:center;display:grid;gap:12px;justify-items:center}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:500;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
-@media(max-width:900px){.kitgrid{grid-template-columns:1fr}.sub{grid-template-columns:1fr}}
-@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.art{order:-1;max-width:440px;width:100%;margin:0 auto}footer .wrap{grid-template-columns:1fr}.links{display:none}nav .wrap{justify-content:space-between}.cta.ghost{margin:10px 0 0}}
-@media(prefers-reduced-motion:no-preference){.flame{animation:fl 1.6s ease-in-out infinite alternate;transform-origin:50% 100%}@keyframes fl{to{transform:scaleY(.86) scaleX(1.06)}}}
+@media(max-width:960px){.pl{grid-template-columns:1fr}.res{border-inline-start:0;border-top:1px solid var(--line)}.reslist{max-height:none}.gl,.sub2{grid-template-columns:1fr}}
+@media(max-width:700px){footer .wrap{grid-template-columns:1fr}.links{display:none}nav .wrap{justify-content:space-between}.facts{display:none}.three{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.three{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="demo">גרסת דמו: שם החנות, המוצרים והמחירים הם דוגמה, ואין חיוב אמיתי</div>
+<div class="demo">גרסת דמו: שם החנות והמחירים הם דוגמה, ואין חיוב אמיתי</div>
 <nav><div class="wrap">
   <a class="logo" href="#top"><i><svg width="18" height="22" viewBox="0 0 18 22"><path d="M9 0c1 5 8 8 8 14a8 8 0 0 1-16 0c0-4 3-6 4-9 1 2 2 3 3 3 0-3 0-5 1-8z" fill="#ffd21f"/></svg></i>בטוח בבית</a>
-  <div class="links"><a href="#shop">מוצרים</a><a href="#kits">ערכות</a><a href="#sub">מנוי שנתי</a><a href="#faq">שאלות</a></div>
+  <div class="links"><a href="#planner">מה הבית שלי צריך</a><a href="#shop">מוצרים</a><a href="#guide">מדריך התקנה</a><a href="#cases">מצבים מיוחדים</a><a href="#faq">שאלות</a></div>
   <button class="cartbtn" id="openCart" aria-label="פתח עגלה">עגלה <b id="count">0</b></button>
 </div></nav>
 
 <header class="hero band" id="top"><div class="wrap">
   <div>
-    <h1>הבית שלך מוגן מאש בתוך 10 דקות</h1>
-    <p>גלאי עשן, מטפים ושמיכות כיבוי שנבחרו על ידי טכנאי מערכות גילוי אש. משלוח עד הבית, הוראות התקנה פשוטות ותזכורת כשמגיע זמן להחליף.</p>
-    <a class="cta" href="#kits">לערכה לדירה</a><a class="cta ghost" href="#shop">לכל המוצרים</a>
-    <div class="facts"><span>משלוח חינם מעל 299 ₪</span><span>מוצרים בתקן ישראלי</span><span>ייעוץ טלפוני מטכנאי</span></div>
+    <h1>ענו על כמה שאלות, ונגיד לכם בדיוק מה הבית צריך</h1>
+    <p>המלצה לפי גודל הבית, מספר הקומות ואורח החיים: טיגון, מנגל, רכב חשמלי, קמין ועוד. כל מוצר מגיע עם הסבר למה הוא נחוץ ואיפה מתקינים אותו.</p>
   </div>
-  <div class="art" aria-hidden="true">
-    <svg viewBox="0 0 600 500">
-      <defs>
-        <linearGradient id="cyl" x1="0" x2="1"><stop offset="0" stop-color="#ff5a4e"/><stop offset=".45" stop-color="#e3261d"/><stop offset="1" stop-color="#9d120d"/></linearGradient>
-        <linearGradient id="wh" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9dbde"/></linearGradient>
-        <linearGradient id="bl" x1="0" x2="1"><stop offset="0" stop-color="#ffde4f"/><stop offset="1" stop-color="#e6b800"/></linearGradient>
-      </defs>
-      <circle cx="320" cy="230" r="210" fill="#e8463e"/>
-      <circle cx="320" cy="230" r="150" fill="#ef5e55"/>
-      <rect x="40" y="420" width="540" height="24" rx="6" fill="#8e0f0b"/>
-      <rect x="40" y="412" width="540" height="14" rx="5" fill="#f2f2f0"/>
-      <ellipse cx="300" cy="420" rx="240" ry="10" fill="#000" opacity=".18"/>
-      <!-- detector -->
-      <g transform="translate(330 40)">
-        <ellipse cx="90" cy="96" rx="96" ry="18" fill="#000" opacity=".15"/>
-        <ellipse cx="90" cy="60" rx="96" ry="36" fill="#c9cbcf"/>
-        <rect x="-6" y="40" width="192" height="22" fill="#c9cbcf"/>
-        <ellipse cx="90" cy="40" rx="96" ry="36" fill="url(#wh)"/>
-        <ellipse cx="90" cy="40" rx="54" ry="20" fill="none" stroke="#b9bcc0" stroke-width="3"/>
-        <g stroke="#b9bcc0" stroke-width="3">
-          <line x1="64" y1="34" x2="116" y2="34"/><line x1="58" y1="41" x2="122" y2="41"/><line x1="64" y1="48" x2="116" y2="48"/>
-        </g>
-        <circle cx="146" cy="44" r="6" fill="#2ecc5a"/>
-      </g>
-      <!-- blanket pouch -->
-      <g transform="translate(70 230)">
-        <rect x="0" y="0" width="150" height="182" rx="14" fill="#a8140f"/>
-        <rect x="6" y="0" width="144" height="176" rx="12" fill="url(#cyl)"/>
-        <rect x="16" y="14" width="124" height="34" rx="6" fill="#fff"/>
-        <path d="M30 40 l12 -18 l12 18 z" fill="#d3211a"/>
-        <rect x="60" y="24" width="68" height="6" rx="3" fill="#17191c"/><rect x="60" y="34" width="46" height="5" rx="2.5" fill="#9aa0a6"/>
-        <rect x="56" y="150" width="20" height="40" rx="6" fill="#17191c"/><rect x="80" y="150" width="20" height="40" rx="6" fill="#17191c"/>
-        <path d="M24 70 h108 v60 h-108z" fill="#fff" opacity=".12"/>
-        <path d="M60 120 q18 -36 18 -52 q14 18 14 34 a16 16 0 0 1 -32 18z" fill="#ffd21f"/>
-      </g>
-      <!-- extinguisher -->
-      <g transform="translate(250 70)">
-        <path d="M70 26 h40 v28 h-40z" fill="#2a2c30"/>
-        <path d="M64 30 q-50 -6 -58 50 l10 4 q10 -40 50 -40z" fill="#2a2c30"/>
-        <rect x="56" y="18" width="80" height="16" rx="4" fill="#3a3d42"/>
-        <path d="M100 18 l52 -14 l4 10 l-52 14z" fill="#3a3d42"/>
-        <rect x="36" y="56" width="108" height="290" rx="50" fill="url(#cyl)"/>
-        <rect x="52" y="80" width="18" height="230" rx="9" fill="#fff" opacity=".22"/>
-        <rect x="50" y="150" width="80" height="110" rx="8" fill="#fff"/>
-        <rect x="62" y="164" width="56" height="10" rx="3" fill="#17191c"/>
-        <rect x="62" y="182" width="40" height="6" rx="3" fill="#9aa0a6"/>
-        <g transform="translate(68 196)"><rect width="14" height="14" fill="#2b6fd6"/><rect x="16" width="14" height="14" fill="#ffd21f"/><rect x="32" width="14" height="14" fill="#2ecc5a"/></g>
-        <rect x="62" y="220" width="56" height="26" rx="4" fill="#d3211a"/>
-        <text x="90" y="239" text-anchor="middle" font-family="Heebo" font-weight="800" font-size="16" fill="#fff">ABC</text>
-        <circle cx="96" cy="44" r="12" fill="#f2f2f0" stroke="#17191c" stroke-width="3"/><path d="M96 44 l6 -6" stroke="#2ecc5a" stroke-width="3"/>
-      </g>
-      <!-- small flame -->
-      <g transform="translate(470 300)">
-        <path class="flame" d="M50 110 c-40 0 -50 -40 -30 -66 c6 14 14 18 20 18 c-6 -26 6 -48 26 -62 c-4 30 30 44 30 74 c0 22 -18 36 -46 36z" fill="url(#bl)"/>
-        <rect x="-4" y="104" width="110" height="8" rx="4" fill="#f2f2f0"/>
-        <path d="M-10 -10 l120 130" stroke="#17191c" stroke-width="12" stroke-linecap="round"/>
-        <path d="M-10 -10 l120 130" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-      </g>
-    </svg>
-  </div>
+  <div class="facts"><span>ההמלצות נבנו לפי תקנים אירופיים לגלאים ולמטפים</span><span>משלוח חינם מעל 299 ₪</span><span>בשריפה מתקשרים לכבאות: 102</span></div>
 </div></header>
+
+<section class="band planner" id="planner"><div class="wrap">
+  <div class="pl">
+    <div class="q">
+      <div><h2>מה הבית שלי צריך?</h2></div>
+      <p class="sub">ההמלצה מתעדכנת מיד עם כל שינוי.</p>
+      <div class="fld"><span>סוג הבית</span><div class="seg" id="w-type"><button data-v="apt" aria-pressed="true">דירה</button><button data-v="garden">דירת גן / פנטהאוז</button><button data-v="house">בית פרטי</button></div></div>
+      <div class="fld"><span>שטח הבית</span><div class="rng"><input type="range" id="w-area" min="40" max="400" step="5" value="110" aria-label="שטח במטר רבוע"><output id="o-area">110 מ״ר</output></div></div>
+      <div class="three">
+        <div class="fld"><span>קומות בבית</span><div class="stp" data-k="floors"><button data-d="-1" aria-label="פחות">−</button><b id="o-floors">1</b><button data-d="1" aria-label="יותר">+</button></div></div>
+        <div class="fld"><span>חדרי שינה</span><div class="stp" data-k="beds"><button data-d="-1" aria-label="פחות">−</button><b id="o-beds">3</b><button data-d="1" aria-label="יותר">+</button></div></div>
+      </div>
+      <div class="fld"><span>מה יש אצלכם?</span>
+        <div class="tg" id="w-flags"></div>
+      </div>
+    </div>
+    <div class="res" aria-live="polite">
+      <h3 id="r-title">ההמלצה לבית שלכם</h3>
+      <div class="reslist" id="r-list"></div>
+      <ul class="tips" id="r-tips"></ul>
+      <div class="restot"><div><div style="font-size:14px;color:var(--mute)">סה״כ לפי ההמלצה</div><span class="price" id="r-sum">0 ₪</span></div><button class="cta" id="r-add">הוסף הכל לעגלה</button></div>
+    </div>
+  </div>
+</div></section>
 <div class="tape"></div>
 
 <section class="band" id="shop"><div class="wrap">
-  <div class="head"><h2>כל המוצרים</h2><div class="chips" id="chips"></div></div>
+  <div class="head"><div><h2>כל המוצרים</h2><p>לכל מוצר יש מפרט, הסבר למי הוא מתאים ולמי לא, ואיפה מתקינים אותו. לוחצים על המוצר לפרטים המלאים.</p></div><div class="chips" id="chips"></div></div>
   <div class="grid" id="grid"></div>
 </div></section>
 
-<section class="band kits" id="kits"><div class="wrap">
-  <div class="head"><h2>ערכות מוכנות: בוחרים לפי הבית</h2></div>
-  <div class="kitgrid" id="kitgrid"></div>
-</div></section>
-
-<section class="band" id="sub"><div class="wrap sub">
-  <div>
-    <h2>מנוי שנתי: לא צריך לזכור כלום</h2>
-    <p>סוללות של גלאים נגמרות, ומטף צריך בדיקה פעם בשנה. במנוי, פעם בשנה מגיעה אליך חבילה עם מה שצריך להחליף, ותזכורת לבדוק את הגלאים.</p>
-    <div class="row" style="justify-content:flex-start;gap:16px;flex-wrap:wrap">
-      <span class="price">19 ₪ לחודש</span>
-      <button class="add" data-add="sub">הוסף מנוי לעגלה</button>
+<section class="band guide" id="guide"><div class="wrap">
+  <div class="head"><div><h2>איפה מתקינים מה: דירת 4 חדרים לדוגמה</h2><p>ככה נראית דירה מוגנת כמו שצריך. אותם כללים מתאימים לכל בית.</p></div></div>
+  <div class="gl">
+    <div class="plan">
+      <svg viewBox="0 0 640 430" role="img" aria-label="תוכנית דירה עם מיקומי גלאים ומטפים">
+        <g fill="none" stroke="currentColor" stroke-width="4" opacity=".85">
+          <rect x="10" y="10" width="620" height="410" rx="4"/>
+          <path d="M230 10v160M230 230v190M10 170h120M180 170h50M230 260h170M450 260h180M400 10v120M400 190v70M10 300h80M150 300h80"/>
+        </g>
+        <g font-size="16" font-weight="700" fill="currentColor" text-anchor="middle">
+          <text x="120" y="95">חדר שינה הורים</text><text x="120" y="245">חדר ילדים</text><text x="120" y="370">חדר עבודה</text>
+          <text x="315" y="60">מטבח</text><text x="515" y="130">סלון</text><text x="315" y="225">מסדרון</text><text x="515" y="350">מרפסת</text><text x="315" y="350">כניסה</text>
+        </g>
+        <defs><g id="smk"><circle r="13" fill="#fff" stroke="#9aa0a6" stroke-width="2"/><circle r="5" fill="#2ecc5a"/></g></defs>
+        <use href="#smk" x="120" y="55"/><use href="#smk" x="120" y="205"/><use href="#smk" x="120" y="335"/><use href="#smk" x="315" y="190"/><use href="#smk" x="515" y="85"/>
+        <g transform="translate(315 100)"><circle r="13" fill="#fff" stroke="#9aa0a6" stroke-width="2"/><circle r="5" fill="#ff7a1a"/></g>
+        <g transform="translate(375 40)"><rect x="-10" y="-14" width="20" height="28" rx="4" fill="#ffd21f" stroke="#17191c" stroke-width="2"/><text y="6" font-size="12" text-anchor="middle" font-weight="800" fill="#17191c">G</text></g>
+        <g transform="translate(260 120)"><rect x="-14" y="-12" width="28" height="24" rx="3" fill="#d3211a"/><path d="M-6 6l6-10 6 10z" fill="#fff"/></g>
+        <g transform="translate(375 385)"><rect x="-8" y="-20" width="16" height="36" rx="7" fill="#d3211a"/><rect x="-4" y="-26" width="8" height="7" fill="#17191c"/></g>
+        <g transform="translate(200 395)"><rect x="-8" y="-20" width="16" height="36" rx="7" fill="#17191c"/><rect x="-4" y="-26" width="8" height="7" fill="#17191c"/></g>
+        <path d="M400 420 v-50" stroke="#2ecc5a" stroke-width="4" stroke-dasharray="6 6"/>
+        <text x="440" y="405" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor">יציאה</text>
+      </svg>
+      <div class="legend"><span><i style="background:#2ecc5a"></i>גלאי עשן אופטי</span><span><i style="background:#ff7a1a"></i>גלאי חום</span><span><i style="background:#ffd21f"></i>גלאי גז, נמוך</span><span><i style="background:#d3211a;border-radius:3px"></i>מטף ושמיכת כיבוי</span><span><i style="background:#17191c;border-radius:3px"></i>מטף CO₂ לחשמל</span></div>
+    </div>
+    <div class="rules">
+      <div class="rule"><h4>גלאי עשן בכל חדר שינה, ועוד אחד במסדרון</h4><p>רוב ההרוגים בשריפות בבית נפגעים בשינה, מעשן ולא מאש. הגלאי במסדרון שבין חדרי השינה לסלון ולמטבח הוא החשוב ביותר. בבית עם כמה קומות מתקינים גלאי בכל קומה, ליד המדרגות.</p></div>
+      <div class="rule"><h4>בתקרה, באמצע החדר, רחוק ממזגן</h4><p>מתקינים במרכז התקרה, לפחות 30 ס״מ מהקיר, ובערך מטר מפתח של מזגן או מאוורר תקרה, כי זרם האוויר מרחיק את העשן מהגלאי. בתקרה משופעת מתקינים קצת מתחת לנקודה הגבוהה.</p></div>
+      <div class="rule"><h4>במטבח: גלאי חום, לא גלאי עשן</h4><p>גלאי עשן במטבח מצפצף בכל טיגון, ובסוף מישהו מוציא לו את הסוללה. גלאי חום מגיב רק לחום של שריפה אמיתית. גלאי לגז בישול מתקינים נמוך, כ־30 ס״מ מהרצפה, כי גז בישול כבד מהאוויר.</p></div>
+      <div class="rule"><h4>מטף ליד היציאה, שמיכה ליד הכיריים</h4><p>תולים את המטף בדרך החוצה, כדי שמי שמכבה תמיד יעמוד עם הגב ליציאה. את שמיכת הכיבוי תולים במרחק של 1–2 מטר מהכיריים, ולא מעליהן.</p></div>
     </div>
   </div>
-  <div class="steps">
-    <div class="step"><b>1</b><span>קונים ערכה ובוחרים מנוי</span></div>
-    <div class="step"><b>2</b><span>תזכורת בווטסאפ לבדיקה חודשית של הגלאים</span></div>
-    <div class="step"><b>3</b><span>חבילת החלפה שנתית: סוללות, ושירות בדיקה למטף</span></div>
+</div></section>
+
+<section class="band" id="cases"><div class="wrap">
+  <div class="head"><div><h2>מצבים מיוחדים: מה עושים ומה לא</h2><p>הסיכונים שמשתנים מבית לבית. ההמלצות כאן נכנסות אוטומטית לשאלון.</p></div></div>
+  <div class="sit" id="sit"></div>
+  <div class="cls">
+    <table>
+      <thead><tr><th>איזה מטף מתאים למה</th><th>חומרים מוצקים: עץ, בד, נייר (A)</th><th>נוזלים דליקים: דלק, צבע (B)</th><th>ציוד חשמלי</th><th>שמן בישול (F)</th><th>סוללות ליתיום</th></tr></thead>
+      <tbody id="cltb"></tbody>
+    </table>
   </div>
 </div></section>
 
-<section class="band faq" id="faq" style="background:var(--soft)"><div class="wrap" style="max-width:820px">
-  <h2 style="font-size:clamp(28px,3.4vw,40px);margin-bottom:12px">שאלות נפוצות</h2>
-  <details open><summary>כמה גלאי עשן צריך בדירה?</summary><p>ההמלצה המקובלת היא גלאי אחד בכל חדר שינה, ועוד אחד במסדרון או בסלון. בדירת 4 חדרים זה בדרך כלל 3 עד 4 גלאים.</p></details>
-  <details><summary>איזה מטף מתאים לבית?</summary><p>לרוב הבתים מתאים מטף אבקה (ABC) של 2 או 6 ק"ג. למטבח מומלץ להוסיף שמיכת כיבוי, שמתאימה במיוחד לשריפת שמן במחבת.</p></details>
-  <details><summary>צריך טכנאי להתקנה?</summary><p>לא. גלאים עם סוללה מתברגים לתקרה בשני ברגים, והמטף נתלה על וו. בכל חבילה יש הוראות בעברית.</p></details>
-  <details><summary>מה מדיניות ההחזרות?</summary><p>אפשר להחזיר מוצר שלא נפתח תוך 14 יום מיום המסירה, לפי חוק הגנת הצרכן.</p></details>
+<section class="band guide" id="sub"><div class="wrap sub2">
+  <div>
+    <h2 class="sec" style="margin-bottom:12px">מנוי שנתי: בלי לזכור כלום</h2>
+    <p>מטף צריך בדיקה תקופתית של טכנאי מוסמך פעם בשנה, ואת הגלאים צריך לבדוק פעם בחודש. במנוי מקבלים תזכורת חודשית בווטסאפ לבדיקת הגלאים, תיאום בדיקה שנתית למטפים, ותזכורת להחלפת גלאים בסוף עשר שנות החיים שלהם.</p>
+    <div class="row" style="justify-content:flex-start;gap:16px;flex-wrap:wrap"><span class="price">19 ₪ לחודש</span><button class="add" data-add="sub">הוסף מנוי לעגלה</button></div>
+  </div>
+  <div class="steps">
+    <div class="step"><b>1</b><span>ממלאים את השאלון וקונים את הערכה</span></div>
+    <div class="step"><b>2</b><span>פעם בחודש מגיעה תזכורת ללחוץ על כפתור הבדיקה בכל גלאי</span></div>
+    <div class="step"><b>3</b><span>פעם בשנה טכנאי מגיע לבדוק את המטפים ומחליף מה שצריך</span></div>
+  </div>
+</div></section>
+
+<section class="band faq" id="faq"><div class="wrap" style="max-width:860px">
+  <h2 class="sec" style="margin-bottom:12px">שאלות נפוצות</h2>
+  <details open><summary>מה ההבדל בין גלאי אופטי לגלאי יוניזציה?</summary><p>גלאי אופטי מזהה מהר שריפה שמתחילה לאט ומעלה הרבה עשן, כמו ספה או מזרן, וזה סוג השריפה הנפוץ בבתים. הוא גם מצפצף פחות סתם. גלאי יוניזציה מגיב מהר יותר ללהבה פתוחה, אבל מצפצף הרבה בטעות ומכיל חומר רדיואקטיבי בכמות זעירה. לבית ממליצים על גלאי אופטי, ולכן אנחנו מוכרים רק כאלה.</p></details>
+  <details><summary>חייבים גלאי עשן בדירה?</summary><p>בבנייה חדשה בישראל התקנות מחייבות גלאי עשן בדירות כבר כמה שנים. בדירה ישנה זה לא חובה, אבל זה המוצר שמציל הכי הרבה חיים ביחס למחיר שלו.</p></details>
+  <details><summary>מטף אבקה או מטף קצף?</summary><p>מטף אבקה (ABC) זול ומכבה כמעט כל סוג שריפה, אבל מלכלך מאוד, והאבקה פוגעת באלקטרוניקה. מטף קצף מכבה מוצקים ונוזלים, מלכלך הרבה פחות, ונוח יותר בבית מעוצב או בבית עם ילדים. מטף קצף מתאים לציוד חשמלי רק אם יש עליו סימון מתאים, ושומרים מרחק של מטר לפחות.</p></details>
+  <details><summary>למה לא שופכים מים על שמן בוער?</summary><p>מים הופכים מיד לאדים, ואלה מעיפים את השמן הבוער החוצה בכדור אש. מכבים את הכיריים אם אפשר, מכסים במכסה או בשמיכת כיבוי, ולא מזיזים את הסיר לפחות 30 דקות.</p></details>
+  <details><summary>כל כמה זמן מחליפים גלאי?</summary><p>מחליפים גלאי כל 10 שנים מתאריך הייצור שמודפס עליו, גם אם הוא עדיין עובד, כי החיישן נחלש עם השנים. בגלאים שלנו הסוללה מחזיקה את כל התקופה.</p></details>
+  <details><summary>מה מדיניות ההחזרות?</summary><p>אפשר לבטל עסקה ולהחזיר מוצר שלא נפתח תוך 14 יום מיום המסירה, לפי חוק הגנת הצרכן.</p></details>
+  <p class="disc">המידע באתר הוא המלצה כללית לבתים פרטיים ולא מחליף ייעוץ של יועץ בטיחות אש. בעסקים, במבני ציבור ובבניינים משותפים יש דרישות מחייבות של רשות הכבאות. בשריפה יוצאים מהבית קודם ומתקשרים ל־102.</p>
 </div></section>
 
 <footer class="band"><div class="wrap">
-  <div><h3>בטוח בבית</h3><p>מוצרי בטיחות אש לבית, לרכב ולעסק קטן.</p></div>
+  <div><h3>בטוח בבית</h3><p>מוצרי בטיחות אש לבית, לרכב ולעסק קטן, עם המלצה מותאמת אישית.</p></div>
   <div><h3>שירות לקוחות</h3><p>טלפון: 03-555-0123</p><p>ימים א׳–ה׳, 9:00–17:00</p></div>
-  <div><h3>מידע</h3><p>משלוחים תוך 2–4 ימי עסקים</p><p>תקנון · מדיניות פרטיות · נגישות</p></div>
+  <div><h3>מידע</h3><p>משלוחים תוך 2–4 ימי עסקים</p><p>תקנון · מדיניות פרטיות · הצהרת נגישות</p></div>
 </div></footer>
 
-<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="dtitle">
   <div class="shade" id="shade"></div>
   <div class="panel" id="panel"></div>
 </div>
@@ -245,78 +309,164 @@ input:focus,select:focus{outline:2px solid var(--red);border-color:var(--red)}
 
 <script>
 {
+const det=(dot,extra='')=>`<svg viewBox="0 0 100 80"><ellipse cx="50" cy="50" rx="46" ry="16" fill="#c9cbcf"/><rect x="4" y="34" width="92" height="16" fill="#c9cbcf"/><ellipse cx="50" cy="34" rx="46" ry="16" fill="#fff" stroke="#d6d8db"/><ellipse cx="50" cy="34" rx="24" ry="8" fill="none" stroke="#b9bcc0" stroke-width="2"/><circle cx="78" cy="36" r="4" fill="${dot}"/>${extra}</svg>`;
+const ext=(body,band,lab,horn)=>`<svg viewBox="0 0 64 124"><rect x="24" y="4" width="16" height="12" fill="#2a2c30"/>${horn?'<path d="M24 10 q-16 0 -18 26 l8 0 q0 -18 10 -20z" fill="#2a2c30"/><path d="M2 36 h16 l-3 14 h-10z" fill="#2a2c30"/>':'<path d="M24 8 q-18 0 -18 24" stroke="#2a2c30" stroke-width="4" fill="none"/>'}<rect x="12" y="16" width="40" height="104" rx="18" fill="${body}"/><rect x="17" y="24" width="6" height="84" rx="3" fill="#fff" opacity=".25"/><rect x="18" y="48" width="28" height="40" rx="3" fill="#fff"/><rect x="18" y="60" width="28" height="14" fill="${band}"/><text x="32" y="71" text-anchor="middle" font-family="Heebo" font-size="10" font-weight="800" fill="${band==='#ffd21f'||band==='#f2efe6'?'#17191c':'#fff'}">${lab}</text></svg>`;
 const ico={
-det:'<svg viewBox="0 0 100 80"><ellipse cx="50" cy="50" rx="46" ry="16" fill="#c9cbcf"/><rect x="4" y="34" width="92" height="16" fill="#c9cbcf"/><ellipse cx="50" cy="34" rx="46" ry="16" fill="#fff" stroke="#d6d8db"/><ellipse cx="50" cy="34" rx="24" ry="8" fill="none" stroke="#b9bcc0" stroke-width="2"/><circle cx="78" cy="36" r="3.5" fill="#2ecc5a"/></svg>',
-det2:'<svg viewBox="0 0 100 80"><ellipse cx="50" cy="50" rx="46" ry="16" fill="#c9cbcf"/><rect x="4" y="34" width="92" height="16" fill="#c9cbcf"/><ellipse cx="50" cy="34" rx="46" ry="16" fill="#fff" stroke="#d6d8db"/><ellipse cx="50" cy="34" rx="24" ry="8" fill="none" stroke="#b9bcc0" stroke-width="2"/><circle cx="78" cy="36" r="3.5" fill="#2b6fd6"/><path d="M40 10 q10 -8 20 0 M34 4 q16 -12 32 0" fill="none" stroke="#2b6fd6" stroke-width="3" stroke-linecap="round"/></svg>',
-ext:'<svg viewBox="0 0 60 120"><rect x="24" y="4" width="14" height="12" fill="#2a2c30"/><path d="M22 8 q-18 0 -18 22" stroke="#2a2c30" stroke-width="4" fill="none"/><rect x="10" y="16" width="40" height="100" rx="18" fill="#d3211a"/><rect x="15" y="24" width="6" height="80" rx="3" fill="#fff" opacity=".25"/><rect x="16" y="50" width="28" height="34" rx="3" fill="#fff"/><rect x="20" y="70" width="20" height="9" rx="2" fill="#d3211a"/></svg>',
-car:'<svg viewBox="0 0 60 100"><rect x="24" y="4" width="12" height="10" fill="#2a2c30"/><rect x="12" y="14" width="36" height="80" rx="16" fill="#d3211a"/><rect x="17" y="20" width="5" height="64" rx="2.5" fill="#fff" opacity=".25"/><rect x="18" y="40" width="24" height="26" rx="3" fill="#fff"/><path d="M22 58 h16 l-3 -8 h-10z" fill="#17191c"/></svg>',
-bl:'<svg viewBox="0 0 80 100"><rect x="4" y="4" width="72" height="88" rx="8" fill="#d3211a"/><rect x="12" y="12" width="56" height="18" rx="3" fill="#fff"/><path d="M40 78 q-14 0 -14 -14 q0 -10 8 -16 q0 8 6 8 q-2 -12 8 -18 q0 10 6 18 q4 6 0 12 q-4 10 -14 10z" fill="#ffd21f"/><rect x="28" y="88" width="10" height="12" rx="3" fill="#17191c"/><rect x="42" y="88" width="10" height="12" rx="3" fill="#17191c"/></svg>',
-gas:'<svg viewBox="0 0 80 100"><rect x="8" y="6" width="64" height="88" rx="10" fill="#fff" stroke="#c9cbcf" stroke-width="2"/><rect x="18" y="18" width="44" height="24" rx="4" fill="#17191c"/><text x="40" y="35" text-anchor="middle" font-family="Heebo" font-size="12" font-weight="700" fill="#2ecc5a">GAS</text><g fill="#c9cbcf"><circle cx="28" cy="58" r="3"/><circle cx="40" cy="58" r="3"/><circle cx="52" cy="58" r="3"/><circle cx="28" cy="70" r="3"/><circle cx="40" cy="70" r="3"/><circle cx="52" cy="70" r="3"/></g><circle cx="40" cy="84" r="4" fill="#ffd21f"/></svg>',
-co:'<svg viewBox="0 0 80 100"><rect x="8" y="6" width="64" height="88" rx="32" fill="#fff" stroke="#c9cbcf" stroke-width="2"/><circle cx="40" cy="44" r="18" fill="#17191c"/><text x="40" y="50" text-anchor="middle" font-family="Heebo" font-size="15" font-weight="800" fill="#ffd21f">CO</text><circle cx="40" cy="78" r="4" fill="#d3211a"/></svg>',
-kit:'<svg viewBox="0 0 100 90"><path d="M10 30 l40 -14 l40 14 l-40 14z" fill="#ff5a4e"/><path d="M10 30 v42 l40 14 v-42z" fill="#d3211a"/><path d="M90 30 v42 l-40 14 v-42z" fill="#a8140f"/><path d="M30 37 v42" stroke="#ffd21f" stroke-width="6"/><rect x="58" y="50" width="22" height="14" rx="2" fill="#fff" transform="skewY(-19) translate(0 20)"/></svg>',
-sub:'<svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="38" fill="none" stroke="#d3211a" stroke-width="8"/><path d="M45 45 V20 M45 45 L62 55" stroke="#17191c" stroke-width="6" stroke-linecap="round"/><path d="M76 20 l6 -12 l4 14z" fill="#d3211a"/></svg>'
+ smoke:det('#2ecc5a'),
+ smokeRF:det('#2b6fd6','<path d="M40 12 q10 -8 20 0 M34 5 q16 -12 32 0" fill="none" stroke="#2b6fd6" stroke-width="3" stroke-linecap="round"/>'),
+ heat:det('#ff7a1a','<rect x="46" y="4" width="8" height="18" rx="4" fill="#ff7a1a"/>'),
+ combo:det('#2ecc5a','<text x="50" y="72" text-anchor="middle" font-family="Heebo" font-size="12" font-weight="800" fill="#17191c">CO</text>'),
+ co:'<svg viewBox="0 0 80 100"><rect x="8" y="6" width="64" height="88" rx="32" fill="#fff" stroke="#c9cbcf" stroke-width="2"/><circle cx="40" cy="44" r="18" fill="#17191c"/><text x="40" y="50" text-anchor="middle" font-family="Heebo" font-size="15" font-weight="800" fill="#ffd21f">CO</text><circle cx="40" cy="78" r="4" fill="#d3211a"/></svg>',
+ gas:'<svg viewBox="0 0 80 100"><rect x="8" y="6" width="64" height="88" rx="10" fill="#fff" stroke="#c9cbcf" stroke-width="2"/><rect x="18" y="18" width="44" height="24" rx="4" fill="#17191c"/><text x="40" y="35" text-anchor="middle" font-family="Heebo" font-size="12" font-weight="700" fill="#2ecc5a">GAS</text><g fill="#c9cbcf"><circle cx="28" cy="58" r="3"/><circle cx="40" cy="58" r="3"/><circle cx="52" cy="58" r="3"/><circle cx="28" cy="70" r="3"/><circle cx="40" cy="70" r="3"/><circle cx="52" cy="70" r="3"/></g><circle cx="40" cy="84" r="4" fill="#ffd21f"/></svg>',
+ valve:'<svg viewBox="0 0 100 80"><rect x="4" y="36" width="92" height="12" rx="4" fill="#b9bcc0"/><rect x="34" y="22" width="32" height="40" rx="6" fill="#ffd21f" stroke="#17191c" stroke-width="2"/><rect x="42" y="6" width="16" height="16" rx="3" fill="#17191c"/><circle cx="50" cy="42" r="6" fill="#17191c"/></svg>',
+ p1:ext('#d3211a','#d3211a','1kg'),
+ p2:ext('#d3211a','#d3211a','ABC'),
+ p6:ext('#d3211a','#d3211a','6kg'),
+ foam:ext('#d3211a','#f2efe6','AB'),
+ co2:ext('#d3211a','#17191c','CO₂',1),
+ li:ext('#d3211a','#137a3a','Li'),
+ wet:ext('#d3211a','#ffd21f','F'),
+ blanket:'<svg viewBox="0 0 80 100"><rect x="4" y="4" width="72" height="88" rx="8" fill="#d3211a"/><rect x="12" y="12" width="56" height="18" rx="3" fill="#fff"/><path d="M40 78 q-14 0 -14 -14 q0 -10 8 -16 q0 8 6 8 q-2 -12 8 -18 q0 10 6 18 q4 6 0 12 q-4 10 -14 10z" fill="#ffd21f"/><rect x="28" y="88" width="10" height="12" rx="3" fill="#17191c"/><rect x="42" y="88" width="10" height="12" rx="3" fill="#17191c"/></svg>',
+ ladder:'<svg viewBox="0 0 70 110"><path d="M8 6 h54" stroke="#17191c" stroke-width="6" stroke-linecap="round"/><path d="M16 8 v98 M54 8 v98" stroke="#d3211a" stroke-width="3"/><g stroke="#9aa0a6" stroke-width="6" stroke-linecap="round"><path d="M18 26h34M18 46h34M18 66h34M18 86h34"/></g></svg>',
+ vib:'<svg viewBox="0 0 100 80"><rect x="10" y="40" width="80" height="26" rx="12" fill="#fff" stroke="#c9cbcf" stroke-width="2"/><circle cx="50" cy="53" r="6" fill="#2b6fd6"/><path d="M14 30 q6 -6 0 -12 M86 30 q-6 -6 0 -12 M24 30 q6 -6 0 -12 M76 30 q-6 -6 0 -12" stroke="#2b6fd6" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="38" y="6" width="24" height="18" rx="4" fill="#ffd21f"/></svg>',
+ lamp:'<svg viewBox="0 0 100 70"><rect x="10" y="20" width="80" height="34" rx="8" fill="#fff" stroke="#c9cbcf" stroke-width="2"/><rect x="18" y="28" width="64" height="12" rx="3" fill="#ffd21f"/><circle cx="80" cy="47" r="3" fill="#2ecc5a"/><text x="30" y="49" font-family="Heebo" font-size="8" font-weight="700" fill="#137a3a">EXIT</text></svg>',
+ sub:'<svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="38" fill="none" stroke="#d3211a" stroke-width="8"/><path d="M45 45 V20 M45 45 L62 55" stroke="#17191c" stroke-width="6" stroke-linecap="round"/><path d="M76 20 l6 -12 l4 14z" fill="#d3211a"/></svg>'
 };
 const P=[
- {id:'d1',cat:'גלאים',name:'גלאי עשן עם סוללה ל־10 שנים',desc:'מתברג לתקרה בשני ברגים, צפצוף של 85 דציבל, בלי החלפת סוללה.',price:89,ico:'det',tag:'הנמכר ביותר'},
- {id:'d2',cat:'גלאים',name:'גלאי עשן אלחוטי מקושר',desc:'כשגלאי אחד מזהה עשן, כל הגלאים בבית מצפצפים יחד.',price:149,ico:'det2'},
- {id:'g1',cat:'גלאים',name:'גלאי גז ביתי',desc:'מתחבר לשקע במטבח ומתריע על דליפת גז בישול.',price:199,ico:'gas'},
- {id:'c1',cat:'גלאים',name:'גלאי פחמן חד־חמצני',desc:'לבית עם תנור גז, קמין או מחמם מים בגז.',price:129,ico:'co'},
- {id:'e2',cat:'מטפים',name:'מטף אבקה 2 ק"ג (ABC)',desc:'מתאים לבית ולמטבח, כולל וו לתלייה וגלגל לחץ.',price:149,ico:'ext'},
- {id:'e6',cat:'מטפים',name:'מטף אבקה 6 ק"ג (ABC)',desc:'לבית גדול, למחסן או לעסק קטן.',price:229,ico:'ext'},
- {id:'e1',cat:'מטפים',name:'מטף לרכב 1 ק"ג',desc:'עם תושבת קבועה מתחת למושב.',price:99,ico:'car'},
- {id:'b1',cat:'שמיכות',name:'שמיכת כיבוי 1.2×1.2 מ׳',desc:'לשריפת שמן במחבת או לבגדים. נשלפת במשיכה אחת.',price:79,old:99,ico:'bl'}
-];
-const K=[
- {id:'k1',name:'ערכה לדירה',items:['2 גלאי עשן 10 שנים','מטף אבקה 2 ק"ג','שמיכת כיבוי'],price:349,full:89*2+149+79,ico:'kit'},
- {id:'k2',name:'ערכה לבית משפחה',items:['4 גלאי עשן אלחוטיים מקושרים','מטף אבקה 6 ק"ג','שמיכת כיבוי','גלאי גז'],price:999,full:149*4+229+79+199,ico:'kit',best:true},
- {id:'k3',name:'ערכה לרכב ולמשרד',items:['מטף לרכב 1 ק"ג','מטף אבקה 2 ק"ג','גלאי עשן 10 שנים'],price:299,full:99+149+89,ico:'kit'}
+ {id:'smoke',cat:'גלאים',name:'גלאי עשן אופטי עם סוללה ל־10 שנים',price:89,tag:'הבסיס של כל בית',short:'גלאי עצמאי עם סוללת ליתיום אטומה. מתברג לתקרה בשני ברגים.',fit:'דירות עד 4 חדרים, וכל מי שמתקין גלאי בפעם הראשונה.',spec:[['טכנולוגיה','אופטי (פוטואלקטרי)'],['עוצמת צפצוף','85 דציבל במרחק 3 מ׳'],['סוללה','ליתיום אטומה, 10 שנים'],['תקן','EN 14604'],['מידות','קוטר 10 ס״מ']],where:'בכל חדר שינה, במסדרון ובסלון. במרכז התקרה, בערך מטר מפתח של מזגן.',not:'למטבח ולחדר רחצה, כי אדים ועשן בישול מפעילים אותו בטעות. במקומות האלה מתקינים גלאי חום. גם לבית עם כמה קומות הוא פחות מתאים, כי שם עדיף גלאי מקושר.',care:'לחיצה על כפתור הבדיקה פעם בחודש, ושאיבת אבק מהפתחים פעם בשנה. מחליפים את הגלאי אחרי 10 שנים.'},
+ {id:'smokeRF',cat:'גלאים',name:'גלאי עשן אופטי אלחוטי מקושר',price:159,short:'כשגלאי אחד מזהה עשן, כל הגלאים בבית מצפצפים יחד. החיבור ביניהם אלחוטי, בלי חיווט.',fit:'בית פרטי, דירה מעל 120 מ״ר, בית עם ילדים או עם אנשים מבוגרים.',spec:[['טכנולוגיה','אופטי, קישור אלחוטי RF'],['טווח קישור','עד כ־30 מ׳ בתוך הבית'],['גלאים ברשת','עד 24'],['סוללה','ליתיום אטומה, 10 שנים'],['תקן','EN 14604']],where:'אותם כללים כמו בגלאי רגיל, ולפחות גלאי אחד בכל קומה, ליד המדרגות.',not:'אין צורך בגלאי מקושר בדירת סטודיו או בדירת 2 חדרים, שם שומעים גלאי רגיל מכל מקום.',care:'פעם בחודש לוחצים על כפתור הבדיקה בגלאי אחד ומוודאים שכל הגלאים מצפצפים.'},
+ {id:'heat',cat:'גלאים',name:'גלאי חום למטבח',price:119,short:'מגיב לטמפרטורה של 58°C או לעלייה חדה בחום. לא מצפצף בגלל אדים או טיגון.',fit:'כל מטבח, וגם חניה, מחסן וחדר כביסה.',spec:[['סף הפעלה','58°C, וגם עלייה מהירה בטמפרטורה'],['סוללה','ליתיום, 10 שנים'],['קישור','יש גרסה שמתקשרת עם הגלאים האלחוטיים המקושרים']],where:'בתקרת המטבח, במרחק של לפחות 1.5 מ׳ מהכיריים ומהתנור.',not:'גלאי חום לא מחליף גלאי עשן בחדרי שינה, כי הוא מגיב מאוחר מדי לשריפה שמעלה הרבה עשן.',care:'בדיקה חודשית בכפתור. לא צובעים אותו ולא מכסים אותו.'},
+ {id:'co',cat:'גלאים',name:'גלאי פחמן חד־חמצני (CO)',price:139,short:'פחמן חד־חמצני הוא גז בלי ריח ובלי צבע, שנוצר משריפה לא מלאה של גז, עץ או דלק.',fit:'בית עם קמין או תנור עצים, מחמם מים בגז, תנור חימום בגז או גנרטור.',spec:[['תקן','EN 50291'],['תצוגה','ריכוז CO ב־ppm'],['סוללה','ליתיום, 10 שנים']],where:'בחדר שבו נמצא המכשיר, 1–3 מ׳ ממנו, ובגובה העיניים. עוד גלאי ליד חדרי השינה.',not:'הוא לא מזהה עשן ולא גז בישול. גם אם יש לכם גלאי CO, צריך גלאי עשן.',care:'בדיקה חודשית. מחליפים לפי תאריך התפוגה שעל הגלאי.'},
+ {id:'combo',cat:'גלאים',name:'גלאי משולב עשן ו־CO',price:199,short:'גלאי אחד שמזהה גם עשן וגם פחמן חד־חמצני, עם התראה קולית שונה לכל אחד.',fit:'חדר שינה או מסדרון ליד קמין או מחמם גז, כשרוצים גלאי אחד בתקרה במקום שניים.',spec:[['תקנים','EN 14604 + EN 50291'],['סוללה','ליתיום, 10 שנים'],['התראה','צפצוף וקול שונים לעשן ול־CO']],where:'במסדרון של חדרי השינה.',not:'במטבח עדיף גלאי חום.',care:'בדיקה חודשית.'},
+ {id:'gas',cat:'גלאים',name:'גלאי גז בישול (פרופאן ובוטאן)',price:199,short:'מתחבר לשקע חשמל ומזהה דליפה של גז בישול לפני שהריכוז מגיע לרמה מסוכנת.',fit:'כל מטבח עם כיריים על גז מבלונים או מצובר.',spec:[['גז','פרופאן ובוטאן (גז בישול)'],['הזנה','חשמל 230V'],['יציאה','אפשר לחבר לברז ניתוק אוטומטי'],['התראה','85 דציבל ונורית']],where:'נמוך, בערך 30 ס״מ מהרצפה ועד 4 מ׳ מהכיריים, כי גז בישול כבד מהאוויר ושוקע למטה.',not:'הגלאי לא מתאים לגז טבעי, שקל מהאוויר ונאסף בתקרה.',care:'בודקים בכפתור הבדיקה, ומחליפים את הגלאי לפי ההוראות של היצרן, בדרך כלל כל 5 שנים.'},
+ {id:'valve',cat:'גלאים',name:'ברז ניתוק גז אוטומטי',price:549,short:'מתחבר לגלאי הגז וסוגר את אספקת הגז מעצמו כשמתגלה דליפה.',fit:'בית עם ילדים או עם אנשים מבוגרים, ובית שנשאר ריק הרבה שעות.',spec:[['פעולה','סגירה אוטומטית כשהגלאי מתריע'],['התקנה','על צינור הגז, על ידי מתקין גז מוסמך'],['כולל','ברז וכבל לגלאי']],where:'על צינור הגז, לפני הכיריים.',not:'רק מתקין גז מוסמך מתקין אותו, לא עושים את זה לבד.',care:'בדיקה שנתית, יחד עם בדיקת מערכת הגז.'},
+ {id:'p2',cat:'מטפים',name:'מטף אבקה ABC במשקל 2 ק״ג',price:149,tag:'מתאים לרוב הבתים',short:'המטף הנפוץ ביותר לבית. מכבה מוצקים, נוזלים דליקים, גז ושריפה בציוד חשמלי.',fit:'דירה עד 100 מ״ר, ומטבח.',spec:[['חומר','אבקה כימית יבשה ABC'],['זמן פעולה','כ־10 שניות'],['טווח','3–5 מ׳'],['תקן','EN 3'],['כולל','וו לתלייה ומד לחץ']],where:'על הקיר ליד היציאה מהבית או מהמטבח, בגובה של עד 1.2 מ׳.',not:'לשריפה במטגנת שמן עמוקה עדיף מטף F או שמיכת כיבוי. האבקה מלכלכת מאוד ופוגעת באלקטרוניקה.',care:'בודקים שהמחוג של מד הלחץ בירוק. טכנאי מוסמך בודק את המטף פעם בשנה.'},
+ {id:'p6',cat:'מטפים',name:'מטף אבקה ABC במשקל 6 ק״ג',price:229,short:'פי שלושה חומר כיבוי ממטף של 2 ק״ג, לשטח גדול או לסיכון גבוה.',fit:'בית פרטי, מחסן, חניה, מרפסת עם מנגל, ועסק קטן.',spec:[['חומר','אבקה ABC'],['זמן פעולה','כ־15 שניות'],['טווח','4–6 מ׳'],['משקל מלא','כ־9 ק״ג'],['תקן','EN 3']],where:'ליד היציאה, או באזור שבו הסיכון גבוה, כמו מחסן או מנגל.',not:'כבד מדי לחלק מהאנשים. לאנשים מבוגרים עדיף מטף של 2 ק״ג או מטף קצף.',care:'בדיקה שנתית של טכנאי מוסמך.'},
+ {id:'foam',cat:'מטפים',name:'מטף קצף 6 ליטר (AB)',price:279,short:'מכבה מוצקים ונוזלים דליקים, ומלכלך הרבה פחות ממטף אבקה.',fit:'בית מעוצב, בית עם ילדים, משרד, וכל מי שלא רוצה לנקות אבקה מכל הבית.',spec:[['חומר','מים עם תוסף קצף'],['שימוש בחשמל','רק אם יש סימון לחשמל עד 1000V, ובמרחק של לפחות מטר'],['תקן','EN 3']],where:'בסלון או במסדרון, ליד היציאה.',not:'לא מתאים לשריפת גז, וגם לא לשמן בסיר עמוק.',care:'בדיקה שנתית, ובטמפרטורה מעל 5°C.'},
+ {id:'co2',cat:'מטפים',name:'מטף CO₂ במשקל 2 ק״ג',price:349,short:'מכבה שריפה בחשמל בלי להשאיר שום שאריות, ולכן לא הורס מחשבים וציוד.',fit:'ליד לוח החשמל, בחדר שרתים או במשרד ביתי עם ציוד יקר.',spec:[['חומר','פחמן דו־חמצני'],['חשמל','מתאים, ובלי שאריות'],['מדחס','צינור עם משפך']],where:'ליד לוח החשמל או בחדר העבודה.',not:'לא מכבה טוב עץ ובד, כי האש עלולה להידלק מחדש. בחדר קטן וסגור יש סכנת חנק, ואסור לגעת במשפך בזמן הפעולה כי הוא קופא.',care:'בודקים את המשקל בבדיקה השנתית.'},
+ {id:'li',cat:'מטפים',name:'מטף לסוללות ליתיום (AVD) 1 ליטר',price:299,tag:'לאופניים חשמליים',short:'תרסיס מים עם ורמיקוליט, שעוטף את הסוללה ומקרר אותה. מיועד לשריפה של סוללת אופניים, קורקינט או מחשב נייד.',fit:'כל בית עם אופניים או קורקינט חשמליים, או עם כלי עבודה נטענים.',spec:[['חומר','AVD: תרחיף ורמיקוליט במים'],['מתאים ל','סוללות ליתיום קטנות, A, ושמן'],['משקל','כ־1.6 ק״ג']],where:'ליד המקום שבו טוענים את האופניים או הקורקינט.',not:'הוא לא מכבה סוללה של רכב חשמלי. בשריפה כזו מתרחקים ומתקשרים ל־102.',care:'בדיקה שנתית.'},
+ {id:'wet',cat:'מטפים',name:'מטף כימי רטוב F למטבח, 2 ליטר',price:259,short:'נועד במיוחד לשריפה של שמן בישול. יוצר על השמן שכבה שמקררת אותו ומונעת מהאש להידלק שוב.',fit:'מי שמטגן הרבה, מי שיש לו מטגנת שמן עמוקה, ומטבח של עסק קטן.',spec:[['חומר','אשלגן אצטט (כימי רטוב)'],['מתאים ל','F (שמן), A'],['תקן','EN 3']],where:'במטבח, 1–2 מ׳ מהכיריים.',not:'לשריפה רגילה בבית מטף אבקה או קצף מתאים יותר.',care:'בדיקה שנתית.'},
+ {id:'p1',cat:'מטפים',name:'מטף לרכב, אבקה 1 ק״ג',price:99,short:'מטף קטן עם תושבת קבועה, לשריפה שרק מתחילה בתא המנוע או בתא הנוסעים.',fit:'כל רכב פרטי. ברכב פרטי זה לא חובה, אבל מומלץ.',spec:[['חומר','אבקה ABC'],['כולל','תושבת מתכת וברגים'],['תקן','EN 3']],where:'בתושבת מתחת למושב הקדמי או בצד תא המטען, לא מונח חופשי ברכב.',not:'הוא לא מכבה סוללה של רכב חשמלי.',care:'בדיקה שנתית, ומדי פעם לבדוק שהתושבת מחזיקה.'},
+ {id:'blanket',cat:'שמיכות ומילוט',name:'שמיכת כיבוי 1.2×1.2 מ׳',price:89,tag:'חובה ליד הכיריים',short:'שמיכה מסיבי זכוכית. מושכים את שתי הרצועות, והיא יוצאת מהנרתיק בשנייה.',fit:'כל מטבח, וגם ליד נרות שבת וחנוכה ובסוכה.',spec:[['חומר','סיבי זכוכית'],['מידה','1.2×1.2 מ׳'],['תקן','EN 1869']],where:'על הקיר, 1–2 מ׳ מהכיריים, בגובה שקל להגיע אליו.',not:'לא מתאימה לשריפה גדולה. אם האש גבוהה ממך, יוצאים מהבית ומתקשרים ל־102.',care:'בודקים מדי פעם שהרצועות נשלפות בקלות. אחרי שימוש זורקים אותה.'},
+ {id:'ladder',cat:'שמיכות ומילוט',name:'סולם מילוט מתקפל לשתי קומות',price:449,short:'סולם שרשרת שנתלה על אדן החלון, לבריחה מקומה עליונה כשחדר המדרגות חסום.',fit:'בית פרטי עם חדרי שינה בקומה השנייה, ודירות בקומה נמוכה בלי יציאה שנייה.',spec:[['אורך','4.5 מ׳, מתאים לקומה שנייה'],['עומס','עד 450 ק״ג'],['התקנה','בלי כלים, נתלה על האדן']],where:'בחדר שינה בקומה העליונה, ליד החלון.',not:'מעל קומה שנייה זה פחות מתאים. בבניין גבוה פועלים לפי תוכנית החירום של הבניין.',care:'פעם בשנה פורסים אותו בתרגיל, ברצפת הקומה התחתונה.'},
+ {id:'vib',cat:'שמיכות ומילוט',name:'ערכת התראה לכבדי שמיעה',price:449,short:'משטח רטט שמונחים מתחת לכרית, עם פנס הבזק חזק. פועלת עם הגלאים האלחוטיים המקושרים.',fit:'אנשים עם לקות שמיעה, ואנשים שמסירים מכשיר שמיעה בלילה.',spec:[['מרכיבים','משטח רטט ופנס הבזק'],['קישור','אלחוטי לגלאים המקושרים'],['הזנה','חשמל, עם סוללת גיבוי']],where:'בחדר השינה, ליד המיטה.',not:'עובדת רק עם הגלאים האלחוטיים המקושרים מהסדרה שלנו.',care:'בודקים בכל בדיקה חודשית של הגלאים.'},
+ {id:'lamp',cat:'שמיכות ומילוט',name:'פנס חירום נטען לשקע',price:79,short:'נדלק מעצמו כשיש הפסקת חשמל ומאיר את הדרך החוצה. אפשר להוציא אותו מהשקע ולהשתמש בו כפנס יד.',fit:'מסדרון, חדרי ילדים ובית עם אנשים מבוגרים.',spec:[['זמן תאורה','כ־4 שעות'],['טעינה','מהשקע, באופן קבוע']],where:'בשקע במסדרון, בדרך ליציאה.',not:'לא מחליף גלאי.',care:'פעם בחודש מוציאים מהשקע ובודקים שהוא נדלק.'}
 ];
 const S={id:'sub',name:'מנוי שנתי בטוח בבית',price:19,ico:'sub',unit:'לחודש'};
-const all=[...P,...K,S];
+P.forEach(p=>p.ico=p.id);
+const all=[...P,S];
 const find=id=>all.find(x=>x.id===id);
 const nis=n=>n.toLocaleString('he-IL')+' ₪';
-let cart={};
-try{cart=JSON.parse(localStorage.getItem('bb-cart')||'{}')}catch(e){}
-let filter='הכל',view='cart';
 const $=s=>document.querySelector(s);
-const save=()=>{try{localStorage.setItem('bb-cart',JSON.stringify(cart))}catch(e){}};
-const cats=['הכל',...new Set(P.map(p=>p.cat))];
+const FL=[
+ ['gasCook','כיריים על גז'],['fry','טיגון עמוק או מטגנת שמן'],['bbq','מנגל או גריל בחוץ'],['ev','רכב חשמלי שנטען בבית'],['ebike','אופניים או קורקינט חשמליים'],['car','רכב בנזין או דיזל'],['fire','קמין או תנור עצים'],['gasHeat','מחמם מים או תנור חימום בגז'],['office','משרד ביתי או ציוד יקר'],['garage','חניה פרטית או מחסן'],['kids','ילדים קטנים'],['elder','אנשים מבוגרים בבית'],['deaf','מישהו עם לקות שמיעה'],['candles','נרות שבת, חנוכה או סוכה'],['smoke','מישהו מעשן בבית']
+];
+let W={type:'apt',area:110,floors:1,beds:3,f:{gasCook:true,fry:false,bbq:false,ev:false,ebike:false,car:true,fire:false,gasHeat:false,office:false,garage:false,kids:true,elder:false,deaf:false,candles:true,smoke:false}};
+let cart={};
+try{cart=JSON.parse(localStorage.getItem('bb-cart')||'{}');const w=JSON.parse(localStorage.getItem('bb-w')||'null');if(w&&w.f)W=w}catch(e){}
+for(const k in cart)if(!find(k))delete cart[k];
+const save=()=>{try{localStorage.setItem('bb-cart',JSON.stringify(cart));localStorage.setItem('bb-w',JSON.stringify(W))}catch(e){}};
+$('#w-flags').innerHTML=FL.map(([k,l])=>`<label><input type="checkbox" id="f-${k}" data-f="${k}">${l}</label>`).join('');
+const recommend=()=>{
+ const f=W.f,house=W.type!=='apt',perFloor=W.area/W.floors,R=[],T=[];
+ const add=(id,q,why,pri)=>{const e=R.find(r=>r.id===id);if(e){e.q+=q;e.why+=' '+why}else R.push({id,q,why,pri})};
+ let smk=W.beds+W.floors+(W.area>140?1:0);
+ smk=Math.max(smk,Math.ceil(W.area/60));
+ if(f.ebike)smk++;
+ const linked=house||W.floors>1||W.area>=120||f.deaf||f.elder;
+ add(linked?'smokeRF':'smoke',smk,`אחד בכל חדר שינה (${W.beds}), אחד בכל קומה במסדרון או בסלון${W.area>140?', ועוד אחד בגלל השטח הגדול':''}${f.ebike?', ועוד אחד ליד עמדת הטעינה של האופניים':''}.${linked?' בבית בגודל הזה כדאי לבחור גלאים מקושרים, כדי שישמעו את ההתראה בכל החדרים.':''}`,1);
+ add('heat',1,'במטבח, במקום גלאי עשן שיצפצף בכל טיגון.',1);
+ if(f.garage)add('heat',1,'ועוד אחד בחניה או במחסן, שבהם אבק מפעיל גלאי עשן בטעות.',2);
+ if(f.fire||f.gasHeat){add('co',W.floors,`פחמן חד־חמצני מה${f.fire?'קמין':'מחמם בגז'}: גלאי ${W.floors>1?'בכל קומה':'אחד'}, ליד המכשיר וליד חדרי השינה.`,1)}
+ if(f.gasCook){add('gas',1,'נמוך, כ־30 ס״מ מהרצפה, ליד הכיריים.',1);if(f.kids||f.elder)add('valve',1,'סוגר את הגז מעצמו כשיש דליפה. מתאים במיוחד כשיש ילדים או אנשים מבוגרים בבית. מתקין גז מוסמך מתקין אותו.',3)}
+ const big=perFloor>100||house;
+ const main=f.kids&&!big?'foam':(big?'p6':'p2');
+ add(main,W.floors,`${W.floors>1?'מטף בכל קומה, ':''}ליד היציאה. ${main==='foam'?'מטף קצף מלכלך פחות ובטוח יותר כשיש ילדים.':main==='p6'?'לשטח של יותר מ־100 מ״ר בקומה צריך יותר חומר כיבוי.':'מספיק לדירה בגודל הזה.'}`,1);
+ add('blanket',1,'ליד הכיריים, לשריפת שמן במחבת.',1);
+ if(f.fry)add('wet',1,'טיגון עמוק הוא הגורם הנפוץ לשריפות במטבח. מטף F מכבה שמן בוער כך שהאש לא נדלקת שוב.',2);
+ if(f.candles){const b=R.find(r=>r.id==='blanket');if(b){b.q++;b.why+=' ועוד שמיכה ליד הנרות או בסוכה.'}}
+ if(f.bbq)add(house?'p6':'p2',1,'מטף נוסף ליד המנגל, שלא תצטרכו לרוץ הביתה באמצע.',2);
+ if(f.ebike)add('li',1,'ליד מקום הטעינה. מטף רגיל לא מצליח לעצור שריפה של סוללת ליתיום.',1);
+ if(f.office)add('co2',1,'ליד לוח החשמל או ליד המחשבים. מכבה בלי להשאיר שאריות.',2);
+ if(f.car||f.ev)add('p1',(f.car?1:0)+(f.ev?1:0),f.ev?'לשריפה שרק מתחילה בתא הנוסעים. ברכב חשמלי הוא לא מכבה את הסוללה עצמה.':'בתושבת קבועה ברכב.',3);
+ if(f.garage&&!f.bbq)add('p6',1,'בחניה או במחסן, שבהם יש בדרך כלל חומרים דליקים.',2);
+ if(W.floors>1&&house)add('ladder',1,'לחדר השינה בקומה העליונה, למקרה שחדר המדרגות חסום.',3);
+ if(f.deaf)add('vib',1,'משטח רטט והבזק, כי צפצוף לא מעיר מי שלא שומע אותו.',1);
+ if(f.elder||f.kids)add('lamp',W.floors,'מאיר את הדרך החוצה בהפסקת חשמל או בעשן.',3);
+ if(f.ev)T.push('רכב חשמלי: מתקינים עמדת טעינה על מעגל חשמל נפרד, אצל חשמלאי מוסמך, ולא טוענים בכבל מאריך. אם הסוללה נשרפת, לא מנסים לכבות: מתרחקים ומתקשרים ל־102.');
+ if(f.ebike)T.push('אופניים חשמליים: טוענים עם המטען המקורי, לא בלילה בלי השגחה, ולא בדרך היציאה מהבית או ליד חדרי השינה.');
+ if(f.fry)T.push('אם שמן נדלק: מכבים את הכיריים, מכסים במכסה או בשמיכה, ולעולם לא שופכים מים.');
+ if(f.bbq)T.push('מנגל: לפחות 3 מ׳ מהבית ומהצמחייה, ואת צינור הגז בודקים עם מי סבון לפני השימוש הראשון בעונה.');
+ if(f.fire)T.push('קמין: מנקים את הארובה פעם בשנה, ושמים מגן ניצוצות.');
+ if(f.candles)T.push('נרות: לפחות 50 ס״מ מוילונות, על משטח שלא נשרף, ומחוץ להישג יד של ילדים.');
+ if(f.smoke)T.push('עישון: לא מעשנים במיטה, ומשתמשים במאפרה עמוקה. רוב השריפות הקטלניות בבתים מתחילות מסיגריה.');
+ if(f.kids)T.push('ילדים: מתרגלים פעם בשנה דרך יציאה ונקודת מפגש מחוץ לבית, ומלמדים אותם לא להתחבא בשריפה.');
+ T.push('תוכנית מילוט: שתי דרכים לצאת מכל חדר, ונקודת מפגש קבועה בחוץ. בשריפה מתקשרים ל־102.');
+ R.sort((a,b)=>a.pri-b.pri);
+ return{R,T}};
+const priL={1:['חובה','p1'],2:['מומלץ מאוד','p2'],3:['כדאי','p3']};
+let lastR=[];
+const renderW=()=>{
+ document.querySelectorAll('#w-type button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===W.type));
+ $('#w-area').value=W.area;$('#o-area').textContent=W.area+' מ״ר';$('#o-floors').textContent=W.floors;$('#o-beds').textContent=W.beds;
+ for(const[k]of FL)$('#f-'+k).checked=!!W.f[k];
+ const{R,T}=recommend();lastR=R;
+ const sum=R.reduce((s,r)=>s+find(r.id).price*r.q,0);
+ $('#r-title').textContent=`ההמלצה ל${W.type==='apt'?'דירה':W.type==='house'?'בית פרטי':'דירת גן'} של ${W.area} מ״ר`;
+ $('#r-list').innerHTML=R.map(r=>{const p=find(r.id),[pl,pc]=priL[r.pri];return`<div class="ri"><div class="mini">${ico[p.ico]}</div><div><b>${r.q}× ${p.name}<span class="pri ${pc}">${pl}</span></b><small>${r.why}</small></div><span class="pr">${nis(p.price*r.q)}</span></div>`}).join('');
+ $('#r-tips').innerHTML=T.map(t=>`<li>${t}</li>`).join('');
+ $('#r-sum').textContent=nis(sum);
+ save()};
+const cats=['הכל',...new Set(P.map(p=>p.cat))];let filter='הכל';
 const renderChips=()=>{$('#chips').innerHTML=cats.map(c=>`<button aria-pressed="${c===filter}" data-cat="${c}">${c}</button>`).join('')};
-const renderGrid=()=>{
-  $('#grid').innerHTML=P.filter(p=>filter==='הכל'||p.cat===filter).map(p=>`<article class="card"><div class="pic">${p.tag?`<span class="tag">${p.tag}</span>`:''}${ico[p.ico]}</div><div class="body"><h3>${p.name}</h3><p>${p.desc}</p><div class="row"><span class="price">${nis(p.price)}${p.old?`<s>${nis(p.old)}</s>`:''}</span><button class="add" data-add="${p.id}">הוסף לעגלה</button></div></div></article>`).join('')};
-const renderKits=()=>{
-  $('#kitgrid').innerHTML=K.map(k=>`<article class="kit${k.best?' best':''}">${k.best?'<span class="tag" style="position:static;align-self:flex-start">הכי משתלם</span>':''}<h3>${k.name}</h3><ul>${k.items.map(i=>`<li>${i}</li>`).join('')}</ul><span class="save">חוסכים ${nis(k.full-k.price)} לעומת קנייה בנפרד</span><div class="row"><span class="price">${nis(k.price)}<s>${nis(k.full)}</s></span><button class="add" data-add="${k.id}">הוסף לעגלה</button></div></article>`).join('')};
-const totals=()=>{
-  let sub=0,n=0;for(const[id,q]of Object.entries(cart)){const p=find(id);if(!p)continue;sub+=p.price*q;n+=q}
-  const goods=sub-(cart.sub?S.price*cart.sub:0);
-  const ship=goods===0||goods>=299?0:35;
-  return{sub,n,ship,goods,total:sub+ship}};
+const renderGrid=()=>{$('#grid').innerHTML=P.filter(p=>filter==='הכל'||p.cat===filter).map(p=>`<article class="card"><button class="pic" data-pd="${p.id}" aria-label="פרטים: ${p.name}">${p.tag?`<span class="tag">${p.tag}</span>`:''}${ico[p.ico]}</button><div class="body"><h3>${p.name}</h3><p>${p.short}</p><p class="fit"><b>מתאים ל:</b> ${p.fit}</p><button class="more" data-pd="${p.id}">מפרט, מיקום ותחזוקה</button><div class="row"><span class="price">${nis(p.price)}</span><button class="add" data-add="${p.id}">הוסף לעגלה</button></div></div></article>`).join('')};
+const SIT=[
+ ['רכב חשמלי והיברידי נטען',['עמדת טעינה ביתית מתקין חשמלאי מוסמך, על מעגל נפרד עם מפסק פחת מתאים.','לא טוענים בכבל מאריך ולא בשקע רגיל לאורך זמן.','מטף רכב מכבה שריפה שרק מתחילה בתא הנוסעים או בתא המנוע, אבל לא את הסוללה.','בחניה סגורה: גלאי חום ומטף 6 ק״ג.'],'אם עולה עשן מהסוללה: מתרחקים מהרכב ומתקשרים ל־102. הסוללה יכולה להידלק שוב גם אחרי שעות.'],
+ ['אופניים וקורקינט חשמליים',['זה אחד הגורמים המובילים לשריפות בבתים בישראל בשנים האחרונות.','טוענים רק עם המטען המקורי, לא בלילה בלי השגחה ולא ליד דלת היציאה.','מתקינים גלאי עשן מעל מקום הטעינה ושמים לידו מטף AVD לסוללות ליתיום.','סוללה שנפלה, התנפחה או מתחממת: מפסיקים להשתמש בה.'],'מטף אבקה רגיל לא מצליח לעצור שריפה של סוללת ליתיום.'],
+ ['טיגון ומטגנת שמן',['לא משאירים מחבת עם שמן על האש בלי השגחה, אפילו לא לדקה.','שומרים מכסה בגודל המתאים ליד הכיריים.','שמיכת כיבוי תלויה 1–2 מ׳ מהכיריים, ובמטבח שמטגנים בו הרבה גם מטף F.','מכבים את הכיריים ולא מזיזים את הסיר.'],'לעולם לא שופכים מים על שמן בוער.'],
+ ['מנגל, גריל ופויקה',['לפחות 3 מ׳ מקירות, מוילונות ומצמחייה, ולא מתחת לפרגולת עץ.','גריל גז: בודקים את הצינור עם מי סבון בכל תחילת עונה.','מטף אבקה ליד המנגל, ודלי מים לגחלים.','גחלים מכבים לגמרי לפני שמשליכים אותן לפח.'],'לא משתמשים בבנזין או באלכוהול כדי להצית.'],
+ ['קמין, תנור עצים וחימום בגז',['מנקים את הארובה פעם בשנה, לפני החורף.','גלאי CO ליד המכשיר וליד חדרי השינה.','שומרים מטר לפחות בין הקמין לרהיטים, לשטיחים ולעצים.','תנור חימום בגז מפעילים רק בחדר מאוורר.'],'כאב ראש, סחרחורת או בחילה אצל כמה אנשים בבית בבת אחת יכולים להיות הרעלת CO. יוצאים לאוויר הפתוח ומתקשרים ל־101.'],
+ ['לוח חשמל, משרד ביתי ומזגנים',['לא מעמיסים מפצל על מפצל, ולא מכסים מטענים מתחת לכרית.','אם יש ריח של פלסטיק שרוף או מפסק שקופץ שוב ושוב, קוראים לחשמלאי.','מטף CO₂ ליד לוח החשמל או המחשבים.','מנקים פעם בשנה את המסננים של המזגנים ואת פתח האוורור של מייבש הכביסה.'],'בשריפה בחשמל לא משתמשים במים. מורידים את המפסק הראשי אם אפשר לעשות את זה בבטחה.']
+];
+$('#sit').innerHTML=SIT.map(([h,l,w])=>`<article><h3>${h}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul><p class="warn">${w}</p></article>`).join('');
+const CL=[['אבקה ABC',1,1,1,0,0],['קצף AB',1,1,'*',0,0],['CO₂',0,1,1,0,0],['כימי רטוב F',1,0,0,1,0],['AVD לליתיום',1,0,'*',1,1],['שמיכת כיבוי','*',0,0,1,0]];
+$('#cltb').innerHTML=CL.map(r=>`<tr><th>${r[0]}</th>${r.slice(1).map(v=>`<td class="c ${v===1?'yes':v===0?'no':''}">${v===1?'✓':v===0?'✗':'בתנאים'}</td>`).join('')}</tr>`).join('');
+const totals=()=>{let sub=0,n=0;for(const[id,q]of Object.entries(cart)){const p=find(id);if(!p)continue;sub+=p.price*q;n+=q}const goods=sub-(cart.sub?S.price*cart.sub:0);const ship=goods===0||goods>=299?0:35;return{sub,n,ship,goods,total:sub+ship}};
 const renderCount=()=>{$('#count').textContent=totals().n};
+let view='cart',pdId=null;
 const renderPanel=()=>{
-  const t=totals(),pn=$('#panel');
-  if(view==='done'){pn.innerHTML=`<header><h2 id="dtitle">ההזמנה התקבלה</h2><button class="x" data-close aria-label="סגור">×</button></header><div class="done">${ico.kit}<h2>תודה!</h2><p>זו הזמנת דמו, ולכן לא בוצע חיוב. בחנות האמיתית כאן הלקוח מקבל מספר הזמנה, מייל אישור וקישור למעקב משלוח.</p><button class="cta" data-close>חזרה לחנות</button></div>`;return}
-  if(view==='checkout'){pn.innerHTML=`<header><h2 id="dtitle">פרטי משלוח ותשלום</h2><button class="x" data-close aria-label="סגור">×</button></header><form id="co"><label>שם מלא<input id="f-name" required autocomplete="name"></label><label>טלפון<input id="f-tel" required type="tel" inputmode="tel" autocomplete="tel"></label><label>אימייל<input id="f-mail" required type="email" autocomplete="email"></label><div class="two"><label>עיר<input id="f-city" required autocomplete="address-level2"></label><label>רחוב ומספר<input id="f-st" required autocomplete="street-address"></label></div><label>אמצעי תשלום<select id="f-pay"><option>כרטיס אשראי</option><option>Bit</option><option>PayPal</option></select></label><div class="note">בחנות האמיתית, בשלב הזה נפתח דף התשלום המאובטח של חברת הסליקה (למשל Cardcom או Tranzila). פרטי האשראי לא נשמרים באתר.</div><div class="sum" style="padding:0;border:0"><div class="tot"><span>לתשלום</span><span>${nis(t.total)}</span></div></div><button class="pay" type="submit">אישור הזמנה (דמו)</button><button type="button" class="x" style="width:auto;border-radius:10px;padding:0 16px" data-back>חזרה לעגלה</button></form>`;
-    $('#co').addEventListener('submit',e=>{e.preventDefault();cart={};save();renderCount();view='done';renderPanel()});return}
-  const rows=Object.entries(cart).map(([id,q])=>{const p=find(id);if(!p)return'';return`<div class="it"><div class="mini">${ico[p.ico]}</div><div><b>${p.name}</b><div class="qty"><button data-dec="${id}" aria-label="הפחת">−</button><span>${q}</span><button data-inc="${id}" aria-label="הוסף">+</button></div></div><span class="price" style="font-size:16px">${nis(p.price*q)}${p.unit?' '+p.unit:''}</span></div>`}).join('');
-  const left=Math.max(0,299-t.goods),pct=Math.min(100,t.goods/299*100);
-  pn.innerHTML=`<header><h2 id="dtitle">העגלה שלך</h2><button class="x" data-close aria-label="סגור">×</button></header><div class="items">${rows||'<div class="empty">העגלה ריקה. כדאי להתחיל מערכה לדירה.</div>'}</div><div class="sum"><div class="ship">${t.goods===0?'':left?`עוד ${nis(left)} למשלוח חינם`:'יש לך משלוח חינם'}</div><div class="bar"><i style="width:${pct}%"></i></div><div><span>סכום ביניים</span><span>${nis(t.sub)}</span></div><div><span>משלוח</span><span>${t.ship?nis(t.ship):'חינם'}</span></div><div class="tot"><span>סה״כ</span><span>${nis(t.total)}</span></div><button class="pay" data-checkout ${t.n?'':'disabled'}>המשך לתשלום</button></div>`};
-const open=()=>{view='cart';renderPanel();$('#drawer').classList.add('open');$('#panel .x')?.focus()};
-const close=()=>$('#drawer').classList.remove('open');
+ const t=totals(),pn=$('#panel');pn.classList.toggle('wide',view==='pd');
+ const hd=h=>`<header><h2 id="dtitle">${h}</h2><button class="x" data-close aria-label="סגור">×</button></header>`;
+ if(view==='pd'){const p=find(pdId);pn.innerHTML=hd(p.name)+`<div class="scrollp pd"><div class="big">${ico[p.ico]}</div><p style="margin-top:0">${p.short}</p><dl>${p.spec.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><section><h4>למי זה מתאים</h4><p>${p.fit}</p></section><section><h4>איפה מתקינים</h4><p>${p.where}</p></section><section><h4>לא מתאים ל</h4><p>${p.not}</p></section><section><h4>תחזוקה</h4><p>${p.care}</p></section></div><div class="sum"><div class="tot"><span>${nis(p.price)}</span></div><button class="pay" data-add="${p.id}">הוסף לעגלה</button></div>`;return}
+ if(view==='done'){pn.innerHTML=hd('ההזמנה התקבלה')+`<div class="done">${ico.sub}<h2>תודה!</h2><p>זו הזמנת דמו, ולכן לא בוצע חיוב. בחנות האמיתית הלקוח עובר כאן לדף התשלום של משולם, ואחרי התשלום מקבל מספר הזמנה ומייל אישור.</p><button class="cta" data-close>חזרה לחנות</button></div>`;return}
+ if(view==='checkout'){pn.innerHTML=hd('פרטי משלוח')+`<div class="scrollp"><form id="co"><label class="f">שם מלא<input id="c-name" required autocomplete="name"></label><label class="f">טלפון<input id="c-tel" required type="tel" inputmode="tel" autocomplete="tel"></label><label class="f">אימייל<input id="c-mail" required type="email" autocomplete="email"></label><div class="two"><label class="f">עיר<input id="c-city" required autocomplete="address-level2"></label><label class="f">רחוב ומספר<input id="c-st" required autocomplete="street-address"></label></div><label class="f">התקנה<select id="c-inst"><option>בלי התקנה, אתקין בעצמי</option><option>מעוניין בהצעה להתקנה של טכנאי</option></select></label><div class="note">בלחיצה על הכפתור עוברים לדף התשלום המאובטח של משולם, שבו אפשר לשלם בכרטיס אשראי, ב־Bit, ב־Apple Pay או ב־Google Pay. פרטי האשראי לא נשמרים באתר.</div><div class="sum" style="padding:0;border:0"><div class="tot"><span>לתשלום</span><span>${nis(t.total)}</span></div></div><button class="pay" type="submit">מעבר לתשלום (דמו)</button><button type="button" class="more" data-back>חזרה לעגלה</button></form></div>`;
+  $('#co').addEventListener('submit',e=>{e.preventDefault();cart={};save();renderCount();view='done';renderPanel()});return}
+ const rows=Object.entries(cart).map(([id,q])=>{const p=find(id);return`<div class="it"><div class="mini">${ico[p.ico]}</div><div><b style="font-size:15px">${p.name}</b><div class="qty"><button data-dec="${id}" aria-label="הפחת">−</button><span>${q}</span><button data-inc="${id}" aria-label="הוסף">+</button></div></div><span class="price" style="font-size:16px">${nis(p.price*q)}${p.unit?' '+p.unit:''}</span></div>`}).join('');
+ const left=Math.max(0,299-t.goods),pct=Math.min(100,t.goods/299*100);
+ pn.innerHTML=hd('העגלה שלך')+`<div class="scrollp">${rows||'<div class="empty">העגלה ריקה. אפשר להתחיל מהשאלון "מה הבית שלי צריך".</div>'}</div><div class="sum"><div class="ship">${t.goods===0?'':left?`עוד ${nis(left)} למשלוח חינם`:'יש לך משלוח חינם'}</div><div class="bar"><i style="width:${pct}%"></i></div><div><span>סכום ביניים</span><span>${nis(t.sub)}</span></div><div><span>משלוח</span><span>${t.ship?nis(t.ship):'חינם'}</span></div><div class="tot"><span>סה״כ</span><span>${nis(t.total)}</span></div><button class="pay" data-checkout ${t.n?'':'disabled'}>המשך לתשלום</button></div>`};
+const open=v=>{view=v;renderPanel();$('#sheet').classList.add('open');$('#panel .x')?.focus()};
+const close=()=>$('#sheet').classList.remove('open');
 let tt;const toast=m=>{const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1800)};
 document.addEventListener('click',e=>{
-  const b=e.target.closest('button,[data-close]');if(!b)return;
-  if(b.dataset.cat){filter=b.dataset.cat;renderChips();renderGrid()}
-  else if(b.dataset.add){const id=b.dataset.add;cart[id]=(cart[id]||0)+1;if(id==='sub')cart.sub=1;save();renderCount();toast('נוסף לעגלה: '+find(id).name)}
-  else if(b.dataset.inc){cart[b.dataset.inc]++;if(b.dataset.inc==='sub')cart.sub=1;save();renderCount();renderPanel()}
-  else if(b.dataset.dec){const id=b.dataset.dec;if(--cart[id]<=0)delete cart[id];save();renderCount();renderPanel()}
-  else if('close' in b.dataset)close();
-  else if('checkout' in b.dataset){view='checkout';renderPanel()}
-  else if('back' in b.dataset){view='cart';renderPanel()}
-  else if(b.id==='openCart')open();
+ const b=e.target.closest('button');if(!b)return;
+ if(b.closest('#w-type')){W.type=b.dataset.v;if(W.type==='apt'&&W.floors>2)W.floors=2;renderW()}
+ else if(b.dataset.d){const k=b.parentElement.dataset.k,lim=k==='floors'?[1,4]:[0,8];W[k]=Math.min(lim[1],Math.max(lim[0],W[k]+ +b.dataset.d));renderW()}
+ else if(b.id==='r-add'){for(const r of lastR)cart[r.id]=(cart[r.id]||0)+r.q;save();renderCount();open('cart')}
+ else if(b.dataset.cat){filter=b.dataset.cat;renderChips();renderGrid()}
+ else if(b.dataset.pd){pdId=b.dataset.pd;open('pd')}
+ else if(b.dataset.add){const id=b.dataset.add;cart[id]=id==='sub'?1:(cart[id]||0)+1;save();renderCount();toast('נוסף לעגלה: '+find(id).name);if(view==='pd'&&$('#sheet').classList.contains('open'))close()}
+ else if(b.dataset.inc){const id=b.dataset.inc;cart[id]=id==='sub'?1:cart[id]+1;save();renderCount();renderPanel()}
+ else if(b.dataset.dec){const id=b.dataset.dec;if(--cart[id]<=0)delete cart[id];save();renderCount();renderPanel()}
+ else if('close' in b.dataset)close();
+ else if('checkout' in b.dataset){view='checkout';renderPanel()}
+ else if('back' in b.dataset){view='cart';renderPanel()}
+ else if(b.id==='openCart')open('cart');
 });
+$('#w-area').addEventListener('input',e=>{W.area=+e.target.value;renderW()});
+$('#w-flags').addEventListener('change',e=>{const k=e.target.dataset.f;if(k){W.f[k]=e.target.checked;renderW()}});
 $('#shade').addEventListener('click',close);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-renderChips();renderGrid();renderKits();renderCount();
+renderChips();renderGrid();renderW();renderCount();
 }
 </script>
 </body>
