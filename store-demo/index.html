@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חנות בטיחות אש</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday shop, confident and practical, like a good hardware brand
+   IDEA the red safety cabinet on a building wall: red field, white labels, yellow warning tape
+   PICTURE large illustrated kit (extinguisher, detector, blanket) standing on a shelf in the red hero
+   COLOUR fire red #d3211a field, white, ink #17191c, safety yellow #ffd21f accent; night charcoal #121315
+   TYPE Secular One display + Heebo text
+   LAYOUT laptop: nav, red hero with headline right and kit art left; product grid 4 cols; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121315);--ink:light-dark(#17191c,#f2f2f0);--soft:light-dark(#f4f2ef,#1c1d20);--line:light-dark(#e3e0dc,#2c2d31);--mute:light-dark(#5b5f66,#a7aab0);--red:#d3211a;--redd:#a8140f;--yel:#ffd21f;--card:light-dark(#fff,#18191c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Heebo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Secular One",Heebo,sans-serif;font-weight:400;line-height:1.1;letter-spacing:-.01em;margin:0;text-wrap:balance}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.demo{background:var(--yel);color:#17191c;text-align:center;font-size:14px;padding:6px 16px;font-weight:500}
+nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-family:"Secular One",sans-serif;font-size:22px;text-decoration:none}
+.logo i{width:34px;height:34px;border-radius:8px;background:var(--red);display:grid;place-items:center}
+.links{display:flex;gap:18px;flex:1;flex-wrap:wrap}
+.links a{text-decoration:none;color:var(--mute);font-weight:500}
+.links a:hover{color:var(--ink)}
+.cartbtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:700}
+.cartbtn b{background:var(--yel);color:#17191c;border-radius:999px;min-width:24px;padding:0 6px;font-size:14px}
+.hero{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(36px,5vw,56px)}
+.hero p{font-size:18px;max-width:30em;margin:16px 0 24px;color:#ffe9e7}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;border:0;background:var(--yel);color:#17191c;font-weight:800;font-size:17px;text-decoration:none}
+.cta.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff;margin-inline-start:8px}
+.facts{display:flex;gap:24px;flex-wrap:wrap;margin-top:28px;font-size:15px}
+.facts span{display:flex;gap:8px;align-items:center}
+.facts span::before{content:"";width:10px;height:10px;background:var(--yel);transform:rotate(45deg)}
+.art{position:relative;aspect-ratio:6/5}
+.art svg{width:100%;height:100%;display:block}
+.tape{height:18px;background:repeating-linear-gradient(-45deg,var(--yel) 0 18px,#17191c 18px 36px)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.head h2{font-size:clamp(28px,3.4vw,40px)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card .pic{background:var(--soft);aspect-ratio:4/3;display:grid;place-items:center;position:relative}
+.card .pic svg{width:62%;height:82%}
+.tag{position:absolute;top:10px;inset-inline-start:10px;background:var(--yel);color:#17191c;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
+.card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-family:Heebo,sans-serif;font-weight:700;font-size:17px}
+.card p{margin:0;color:var(--mute);font-size:14px;flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+.price{font-weight:800;font-size:20px;white-space:nowrap}
+.price s{font-weight:400;font-size:14px;color:var(--mute);margin-inline-start:6px}
+.add{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--red);color:#fff;font-weight:700}
+.add:hover{background:var(--redd)}
+.add:focus-visible,.cta:focus-visible,.cartbtn:focus-visible,.chips button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.kits{background:var(--soft)}
+.kitgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.kit{background:var(--card);border-radius:14px;padding:22px;border:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.kit.best{border:2px solid var(--red)}
+.kit h3{font-size:24px}
+.kit ul{margin:0;padding-inline-start:18px;color:var(--mute);flex:1}
+.kit .save{color:var(--red);font-weight:700;font-size:14px}
+.sub{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+.sub h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:12px}
+.steps{display:grid;gap:12px}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;background:var(--soft);border-radius:12px;padding:14px}
+.step b{width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:18px}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}
+.faq summary{font-weight:700;cursor:pointer;font-size:17px}
+.faq p{margin:8px 0 0;color:var(--mute)}
+footer{background:#17191c;color:#d9d9d6}
+footer .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+footer h3{font-size:18px;color:#fff;margin-bottom:8px}
+footer p{margin:4px 0;font-size:15px}
+.drawer{position:fixed;inset:0;z-index:50;display:none}
+.drawer.open{display:block}
+.shade{position:absolute;inset:0;background:rgb(0 0 0/.45)}
+.panel{position:absolute;top:0;bottom:0;inset-inline-end:0;width:min(420px,100%);background:var(--bg);display:flex;flex-direction:column;box-shadow:0 0 30px rgb(0 0 0/.3)}
+.panel header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.panel h2{font-size:24px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:22px}
+.items{flex:1;overflow:auto;padding:8px 20px}
+.it{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .mini{width:56px;height:56px;background:var(--soft);border-radius:10px;display:grid;place-items:center}
+.it .mini svg{width:70%;height:80%}
+.qty{display:flex;align-items:center;gap:4px;margin-top:4px}
+.qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.empty{text-align:center;color:var(--mute);padding:40px 0}
+.sum{padding:16px 20px;border-top:1px solid var(--line);display:grid;gap:6px}
+.sum div{display:flex;justify-content:space-between}
+.sum .tot{font-weight:800;font-size:20px}
+.ship{font-size:14px;color:var(--mute)}
+.bar{height:6px;background:var(--soft);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+.pay{min-height:52px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:18px;margin-top:6px}
+.pay:disabled{opacity:.4;cursor:not-allowed}
+form{display:grid;gap:12px;padding:16px 20px;overflow:auto;flex:1}
+label{display:grid;gap:4px;font-weight:500;font-size:15px}
+input,select{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--red);border-color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{background:var(--soft);border-radius:10px;padding:12px;font-size:14px;color:var(--mute)}
+.done{padding:40px 24px;text-align:center;display:grid;gap:12px;justify-items:center}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:500;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media(max-width:900px){.kitgrid{grid-template-columns:1fr}.sub{grid-template-columns:1fr}}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.art{order:-1;max-width:440px;width:100%;margin:0 auto}footer .wrap{grid-template-columns:1fr}.links{display:none}nav .wrap{justify-content:space-between}.cta.ghost{margin:10px 0 0}}
+@media(prefers-reduced-motion:no-preference){.flame{animation:fl 1.6s ease-in-out infinite alternate;transform-origin:50% 100%}@keyframes fl{to{transform:scaleY(.86) scaleX(1.06)}}}
+</style>
+</head>
+<body>
+<div class="demo">גרסת דמו: שם החנות, המוצרים והמחירים הם דוגמה, ואין חיוב אמיתי</div>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><i><svg width="18" height="22" viewBox="0 0 18 22"><path d="M9 0c1 5 8 8 8 14a8 8 0 0 1-16 0c0-4 3-6 4-9 1 2 2 3 3 3 0-3 0-5 1-8z" fill="#ffd21f"/></svg></i>בטוח בבית</a>
+  <div class="links"><a href="#shop">מוצרים</a><a href="#kits">ערכות</a><a href="#sub">מנוי שנתי</a><a href="#faq">שאלות</a></div>
+  <button class="cartbtn" id="openCart" aria-label="פתח עגלה">עגלה <b id="count">0</b></button>
+</div></nav>
+
+<header class="hero band" id="top"><div class="wrap">
+  <div>
+    <h1>הבית שלך מוגן מאש בתוך 10 דקות</h1>
+    <p>גלאי עשן, מטפים ושמיכות כיבוי שנבחרו על ידי טכנאי מערכות גילוי אש. משלוח עד הבית, הוראות התקנה פשוטות ותזכורת כשמגיע זמן להחליף.</p>
+    <a class="cta" href="#kits">לערכה לדירה</a><a class="cta ghost" href="#shop">לכל המוצרים</a>
+    <div class="facts"><span>משלוח חינם מעל 299 ₪</span><span>מוצרים בתקן ישראלי</span><span>ייעוץ טלפוני מטכנאי</span></div>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 600 500">
+      <defs>
+        <linearGradient id="cyl" x1="0" x2="1"><stop offset="0" stop-color="#ff5a4e"/><stop offset=".45" stop-color="#e3261d"/><stop offset="1" stop-color="#9d120d"/></linearGradient>
+        <linearGradient id="wh" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9dbde"/></linearGradient>
+        <linearGradient id="bl" x1="0" x2="1"><stop offset="0" stop-color="#ffde4f"/><stop offset="1" stop-color="#e6b800"/></linearGradient>
+      </defs>
+      <circle cx="320" cy="230" r="210" fill="#e8463e"/>
+      <circle cx="320" cy="230" r="150" fill="#ef5e55"/>
+      <rect x="40" y="420" width="540" height="24" rx="6" fill="#8e0f0b"/>
+      <rect x="40" y="412" width="540" height="14" rx="5" fill="#f2f2f0"/>
+      <ellipse cx="300" cy="420" rx="240" ry="10" fill="#000" opacity=".18"/>
+      <!-- detector -->
+      <g transform="translate(330 40)">
+        <ellipse cx="90" cy="96" rx="96" ry="18" fill="#000" opacity=".15"/>
+        <ellipse cx="90" cy="60" rx="96" ry="36" fill="#c9cbcf"/>
+        <rect x="-6" y="40" width="192" height="22" fill="#c9cbcf"/>
+        <ellipse cx="90" cy="40" rx="96" ry="36" fill="url(#wh)"/>
+        <ellipse cx="90" cy="40" rx="54" ry="20" fill="none" stroke="#b9bcc0" stroke-width="3"/>
+        <g stroke="#b9bcc0" stroke-width="3">
+          <line x1="64" y1="34" x2="116" y2="34"/><line x1="58" y1="41" x2="122" y2="41"/><line x1="64" y1="48" x2="116" y2="48"/>
+        </g>
+        <circle cx="146" cy="44" r="6" fill="#2ecc5a"/>
+      </g>
+      <!-- blanket pouch -->
+      <g transform="translate(70 230)">
+        <rect x="0" y="0" width="150" height="182" rx="14" fill="#a8140f"/>
+        <rect x="6" y="0" width="144" height="176" rx="12" fill="url(#cyl)"/>
+        <rect x="16" y="14" width="124" height="34" rx="6" fill="#fff"/>
+        <path d="M30 40 l12 -18 l12 18 z" fill="#d3211a"/>
+        <rect x="60" y="24" width="68" height="6" rx="3" fill="#17191c"/><rect x="60" y="34" width="46" height="5" rx="2.5" fill="#9aa0a6"/>
+        <rect x="56" y="150" width="20" height="40" rx="6" fill="#17191c"/><rect x="80" y="150" width="20" height="40" rx="6" fill="#17191c"/>
+        <path d="M24 70 h108 v60 h-108z" fill="#fff" opacity=".12"/>
+        <path d="M60 120 q18 -36 18 -52 q14 18 14 34 a16 16 0 0 1 -32 18z" fill="#ffd21f"/>
+      </g>
+      <!-- extinguisher -->
+      <g transform="translate(250 70)">
+        <path d="M70 26 h40 v28 h-40z" fill="#2a2c30"/>
+        <path d="M64 30 q-50 -6 -58 50 l10 4 q10 -40 50 -40z" fill="#2a2c30"/>
+        <rect x="56" y="18" width="80" height="16" rx="4" fill="#3a3d42"/>
+        <path d="M100 18 l52 -14 l4 10 l-52 14z" fill="#3a3d42"/>
+        <rect x="36" y="56" width="108" height="290" rx="50" fill="url(#cyl)"/>
+        <rect x="52" y="80" width="18" height="230" rx="9" fill="#fff" opacity=".22"/>
+        <rect x="50" y="150" width="80" height="110" rx="8" fill="#fff"/>
+        <rect x="62" y="164" width="56" height="10" rx="3" fill="#17191c"/>
+        <rect x="62" y="182" width="40" height="6" rx="3" fill="#9aa0a6"/>
+        <g transform="translate(68 196)"><rect width="14" height="14" fill="#2b6fd6"/><rect x="16" width="14" height="14" fill="#ffd21f"/><rect x="32" width="14" height="14" fill="#2ecc5a"/></g>
+        <rect x="62" y="220" width="56" height="26" rx="4" fill="#d3211a"/>
+        <text x="90" y="239" text-anchor="middle" font-family="Heebo" font-weight="800" font-size="16" fill="#fff">ABC</text>
+        <circle cx="96" cy="44" r="12" fill="#f2f2f0" stroke="#17191c" stroke-width="3"/><path d="M96 44 l6 -6" stroke="#2ecc5a" stroke-width="3"/>
+      </g>
+      <!-- small flame -->
+      <g transform="translate(470 300)">
+        <path class="flame" d="M50 110 c-40 0 -50 -40 -30 -66 c6 14 14 18 20 18 c-6 -26 6 -48 26 -62 c-4 30 30 44 30 74 c0 22 -18 36 -46 36z" fill="url(#bl)"/>
+        <rect x="-4" y="104" width="110" height="8" rx="4" fill="#f2f2f0"/>
+        <path d="M-10 -10 l120 130" stroke="#17191c" stroke-width="12" stroke-linecap="round"/>
+        <path d="M-10 -10 l120 130" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+</div></header>
+<div class="tape"></div>
+
+<section class="band" id="shop"><div class="wrap">
+  <div class="head"><h2>כל המוצרים</h2><div class="chips" id="chips"></div></div>
+  <div class="grid" id="grid"></div>
+</div></section>
+
+<section class="band kits" id="kits"><div class="wrap">
+  <div class="head"><h2>ערכות מוכנות: בוחרים לפי הבית</h2></div>
+  <div class="kitgrid" id="kitgrid"></div>
+</div></section>
+
+<section class="band" id="sub"><div class="wrap sub">
+  <div>
+    <h2>מנוי שנתי: לא צריך לזכור כלום</h2>
+    <p>סוללות של גלאים נגמרות, ומטף צריך בדיקה פעם בשנה. במנוי, פעם בשנה מגיעה אליך חבילה עם מה שצריך להחליף, ותזכורת לבדוק את הגלאים.</p>
+    <div class="row" style="justify-content:flex-start;gap:16px;flex-wrap:wrap">
+      <span class="price">19 ₪ לחודש</span>
+      <button class="add" data-add="sub">הוסף מנוי לעגלה</button>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step"><b>1</b><span>קונים ערכה ובוחרים מנוי</span></div>
+    <div class="step"><b>2</b><span>תזכורת בווטסאפ לבדיקה חודשית של הגלאים</span></div>
+    <div class="step"><b>3</b><span>חבילת החלפה שנתית: סוללות, ושירות בדיקה למטף</span></div>
+  </div>
+</div></section>
+
+<section class="band faq" id="faq" style="background:var(--soft)"><div class="wrap" style="max-width:820px">
+  <h2 style="font-size:clamp(28px,3.4vw,40px);margin-bottom:12px">שאלות נפוצות</h2>
+  <details open><summary>כמה גלאי עשן צריך בדירה?</summary><p>ההמלצה המקובלת היא גלאי אחד בכל חדר שינה, ועוד אחד במסדרון או בסלון. בדירת 4 חדרים זה בדרך כלל 3 עד 4 גלאים.</p></details>
+  <details><summary>איזה מטף מתאים לבית?</summary><p>לרוב הבתים מתאים מטף אבקה (ABC) של 2 או 6 ק"ג. למטבח מומלץ להוסיף שמיכת כיבוי, שמתאימה במיוחד לשריפת שמן במחבת.</p></details>
+  <details><summary>צריך טכנאי להתקנה?</summary><p>לא. גלאים עם סוללה מתברגים לתקרה בשני ברגים, והמטף נתלה על וו. בכל חבילה יש הוראות בעברית.</p></details>
+  <details><summary>מה מדיניות ההחזרות?</summary><p>אפשר להחזיר מוצר שלא נפתח תוך 14 יום מיום המסירה, לפי חוק הגנת הצרכן.</p></details>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <div><h3>בטוח בבית</h3><p>מוצרי בטיחות אש לבית, לרכב ולעסק קטן.</p></div>
+  <div><h3>שירות לקוחות</h3><p>טלפון: 03-555-0123</p><p>ימים א׳–ה׳, 9:00–17:00</p></div>
+  <div><h3>מידע</h3><p>משלוחים תוך 2–4 ימי עסקים</p><p>תקנון · מדיניות פרטיות · נגישות</p></div>
+</div></footer>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+  <div class="shade" id="shade"></div>
+  <div class="panel" id="panel"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const ico={
+det:'<svg viewBox="0 0 100 80"><ellipse cx="50" cy="50" rx="46" ry="16" fill="#c9cbcf"/><rect x="4" y="34" width="92" height="16" fill="#c9cbcf"/><ellipse cx="50" cy="34" rx="46" ry="16" fill="#fff" stroke="#d6d8db"/><ellipse cx="50" cy="34" rx="24" ry="8" fill="none" stroke="#b9bcc0" stroke-width="2"/><circle cx="78" cy="36" r="3.5" fill="#2ecc5a"/></svg>',
+det2:'<svg viewBox="0 0 100 80"><ellipse cx="50" cy="50" rx="46" ry="16" fill="#c9cbcf"/><rect x="4" y="34" width="92" height="16" fill="#c9cbcf"/><ellipse cx="50" cy="34" rx="46" ry="16" fill="#fff" stroke="#d6d8db"/><ellipse cx="50" cy="34" rx="24" ry="8" fill="none" stroke="#b9bcc0" stroke-width="2"/><circle cx="78" cy="36" r="3.5" fill="#2b6fd6"/><path d="M40 10 q10 -8 20 0 M34 4 q16 -12 32 0" fill="none" stroke="#2b6fd6" stroke-width="3" stroke-linecap="round"/></svg>',
+ext:'<svg viewBox="0 0 60 120"><rect x="24" y="4" width="14" height="12" fill="#2a2c30"/><path d="M22 8 q-18 0 -18 22" stroke="#2a2c30" stroke-width="4" fill="none"/><rect x="10" y="16" width="40" height="100" rx="18" fill="#d3211a"/><rect x="15" y="24" width="6" height="80" rx="3" fill="#fff" opacity=".25"/><rect x="16" y="50" width="28" height="34" rx="3" fill="#fff"/><rect x="20" y="70" width="20" height="9" rx="2" fill="#d3211a"/></svg>',
+car:'<svg viewBox="0 0 60 100"><rect x="24" y="4" width="12" height="10" fill="#2a2c30"/><rect x="12" y="14" width="36" height="80" rx="16" fill="#d3211a"/><rect x="17" y="20" width="5" height="64" rx="2.5" fill="#fff" opacity=".25"/><rect x="18" y="40" width="24" height="26" rx="3" fill="#fff"/><path d="M22 58 h16 l-3 -8 h-10z" fill="#17191c"/></svg>',
+bl:'<svg viewBox="0 0 80 100"><rect x="4" y="4" width="72" height="88" rx="8" fill="#d3211a"/><rect x="12" y="12" width="56" height="18" rx="3" fill="#fff"/><path d="M40 78 q-14 0 -14 -14 q0 -10 8 -16 q0 8 6 8 q-2 -12 8 -18 q0 10 6 18 q4 6 0 12 q-4 10 -14 10z" fill="#ffd21f"/><rect x="28" y="88" width="10" height="12" rx="3" fill="#17191c"/><rect x="42" y="88" width="10" height="12" rx="3" fill="#17191c"/></svg>',
+gas:'<svg viewBox="0 0 80 100"><rect x="8" y="6" width="64" height="88" rx="10" fill="#fff" stroke="#c9cbcf" stroke-width="2"/><rect x="18" y="18" width="44" height="24" rx="4" fill="#17191c"/><text x="40" y="35" text-anchor="middle" font-family="Heebo" font-size="12" font-weight="700" fill="#2ecc5a">GAS</text><g fill="#c9cbcf"><circle cx="28" cy="58" r="3"/><circle cx="40" cy="58" r="3"/><circle cx="52" cy="58" r="3"/><circle cx="28" cy="70" r="3"/><circle cx="40" cy="70" r="3"/><circle cx="52" cy="70" r="3"/></g><circle cx="40" cy="84" r="4" fill="#ffd21f"/></svg>',
+co:'<svg viewBox="0 0 80 100"><rect x="8" y="6" width="64" height="88" rx="32" fill="#fff" stroke="#c9cbcf" stroke-width="2"/><circle cx="40" cy="44" r="18" fill="#17191c"/><text x="40" y="50" text-anchor="middle" font-family="Heebo" font-size="15" font-weight="800" fill="#ffd21f">CO</text><circle cx="40" cy="78" r="4" fill="#d3211a"/></svg>',
+kit:'<svg viewBox="0 0 100 90"><path d="M10 30 l40 -14 l40 14 l-40 14z" fill="#ff5a4e"/><path d="M10 30 v42 l40 14 v-42z" fill="#d3211a"/><path d="M90 30 v42 l-40 14 v-42z" fill="#a8140f"/><path d="M30 37 v42" stroke="#ffd21f" stroke-width="6"/><rect x="58" y="50" width="22" height="14" rx="2" fill="#fff" transform="skewY(-19) translate(0 20)"/></svg>',
+sub:'<svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="38" fill="none" stroke="#d3211a" stroke-width="8"/><path d="M45 45 V20 M45 45 L62 55" stroke="#17191c" stroke-width="6" stroke-linecap="round"/><path d="M76 20 l6 -12 l4 14z" fill="#d3211a"/></svg>'
+};
+const P=[
+ {id:'d1',cat:'גלאים',name:'גלאי עשן עם סוללה ל־10 שנים',desc:'מתברג לתקרה בשני ברגים, צפצוף של 85 דציבל, בלי החלפת סוללה.',price:89,ico:'det',tag:'הנמכר ביותר'},
+ {id:'d2',cat:'גלאים',name:'גלאי עשן אלחוטי מקושר',desc:'כשגלאי אחד מזהה עשן, כל הגלאים בבית מצפצפים יחד.',price:149,ico:'det2'},
+ {id:'g1',cat:'גלאים',name:'גלאי גז ביתי',desc:'מתחבר לשקע במטבח ומתריע על דליפת גז בישול.',price:199,ico:'gas'},
+ {id:'c1',cat:'גלאים',name:'גלאי פחמן חד־חמצני',desc:'לבית עם תנור גז, קמין או מחמם מים בגז.',price:129,ico:'co'},
+ {id:'e2',cat:'מטפים',name:'מטף אבקה 2 ק"ג (ABC)',desc:'מתאים לבית ולמטבח, כולל וו לתלייה וגלגל לחץ.',price:149,ico:'ext'},
+ {id:'e6',cat:'מטפים',name:'מטף אבקה 6 ק"ג (ABC)',desc:'לבית גדול, למחסן או לעסק קטן.',price:229,ico:'ext'},
+ {id:'e1',cat:'מטפים',name:'מטף לרכב 1 ק"ג',desc:'עם תושבת קבועה מתחת למושב.',price:99,ico:'car'},
+ {id:'b1',cat:'שמיכות',name:'שמיכת כיבוי 1.2×1.2 מ׳',desc:'לשריפת שמן במחבת או לבגדים. נשלפת במשיכה אחת.',price:79,old:99,ico:'bl'}
+];
+const K=[
+ {id:'k1',name:'ערכה לדירה',items:['2 גלאי עשן 10 שנים','מטף אבקה 2 ק"ג','שמיכת כיבוי'],price:349,full:89*2+149+79,ico:'kit'},
+ {id:'k2',name:'ערכה לבית משפחה',items:['4 גלאי עשן אלחוטיים מקושרים','מטף אבקה 6 ק"ג','שמיכת כיבוי','גלאי גז'],price:999,full:149*4+229+79+199,ico:'kit',best:true},
+ {id:'k3',name:'ערכה לרכב ולמשרד',items:['מטף לרכב 1 ק"ג','מטף אבקה 2 ק"ג','גלאי עשן 10 שנים'],price:299,full:99+149+89,ico:'kit'}
+];
+const S={id:'sub',name:'מנוי שנתי בטוח בבית',price:19,ico:'sub',unit:'לחודש'};
+const all=[...P,...K,S];
+const find=id=>all.find(x=>x.id===id);
+const nis=n=>n.toLocaleString('he-IL')+' ₪';
+let cart={};
+try{cart=JSON.parse(localStorage.getItem('bb-cart')||'{}')}catch(e){}
+let filter='הכל',view='cart';
+const $=s=>document.querySelector(s);
+const save=()=>{try{localStorage.setItem('bb-cart',JSON.stringify(cart))}catch(e){}};
+const cats=['הכל',...new Set(P.map(p=>p.cat))];
+const renderChips=()=>{$('#chips').innerHTML=cats.map(c=>`<button aria-pressed="${c===filter}" data-cat="${c}">${c}</button>`).join('')};
+const renderGrid=()=>{
+  $('#grid').innerHTML=P.filter(p=>filter==='הכל'||p.cat===filter).map(p=>`<article class="card"><div class="pic">${p.tag?`<span class="tag">${p.tag}</span>`:''}${ico[p.ico]}</div><div class="body"><h3>${p.name}</h3><p>${p.desc}</p><div class="row"><span class="price">${nis(p.price)}${p.old?`<s>${nis(p.old)}</s>`:''}</span><button class="add" data-add="${p.id}">הוסף לעגלה</button></div></div></article>`).join('')};
+const renderKits=()=>{
+  $('#kitgrid').innerHTML=K.map(k=>`<article class="kit${k.best?' best':''}">${k.best?'<span class="tag" style="position:static;align-self:flex-start">הכי משתלם</span>':''}<h3>${k.name}</h3><ul>${k.items.map(i=>`<li>${i}</li>`).join('')}</ul><span class="save">חוסכים ${nis(k.full-k.price)} לעומת קנייה בנפרד</span><div class="row"><span class="price">${nis(k.price)}<s>${nis(k.full)}</s></span><button class="add" data-add="${k.id}">הוסף לעגלה</button></div></article>`).join('')};
+const totals=()=>{
+  let sub=0,n=0;for(const[id,q]of Object.entries(cart)){const p=find(id);if(!p)continue;sub+=p.price*q;n+=q}
+  const goods=sub-(cart.sub?S.price*cart.sub:0);
+  const ship=goods===0||goods>=299?0:35;
+  return{sub,n,ship,goods,total:sub+ship}};
+const renderCount=()=>{$('#count').textContent=totals().n};
+const renderPanel=()=>{
+  const t=totals(),pn=$('#panel');
+  if(view==='done'){pn.innerHTML=`<header><h2 id="dtitle">ההזמנה התקבלה</h2><button class="x" data-close aria-label="סגור">×</button></header><div class="done">${ico.kit}<h2>תודה!</h2><p>זו הזמנת דמו, ולכן לא בוצע חיוב. בחנות האמיתית כאן הלקוח מקבל מספר הזמנה, מייל אישור וקישור למעקב משלוח.</p><button class="cta" data-close>חזרה לחנות</button></div>`;return}
+  if(view==='checkout'){pn.innerHTML=`<header><h2 id="dtitle">פרטי משלוח ותשלום</h2><button class="x" data-close aria-label="סגור">×</button></header><form id="co"><label>שם מלא<input id="f-name" required autocomplete="name"></label><label>טלפון<input id="f-tel" required type="tel" inputmode="tel" autocomplete="tel"></label><label>אימייל<input id="f-mail" required type="email" autocomplete="email"></label><div class="two"><label>עיר<input id="f-city" required autocomplete="address-level2"></label><label>רחוב ומספר<input id="f-st" required autocomplete="street-address"></label></div><label>אמצעי תשלום<select id="f-pay"><option>כרטיס אשראי</option><option>Bit</option><option>PayPal</option></select></label><div class="note">בחנות האמיתית, בשלב הזה נפתח דף התשלום המאובטח של חברת הסליקה (למשל Cardcom או Tranzila). פרטי האשראי לא נשמרים באתר.</div><div class="sum" style="padding:0;border:0"><div class="tot"><span>לתשלום</span><span>${nis(t.total)}</span></div></div><button class="pay" type="submit">אישור הזמנה (דמו)</button><button type="button" class="x" style="width:auto;border-radius:10px;padding:0 16px" data-back>חזרה לעגלה</button></form>`;
+    $('#co').addEventListener('submit',e=>{e.preventDefault();cart={};save();renderCount();view='done';renderPanel()});return}
+  const rows=Object.entries(cart).map(([id,q])=>{const p=find(id);if(!p)return'';return`<div class="it"><div class="mini">${ico[p.ico]}</div><div><b>${p.name}</b><div class="qty"><button data-dec="${id}" aria-label="הפחת">−</button><span>${q}</span><button data-inc="${id}" aria-label="הוסף">+</button></div></div><span class="price" style="font-size:16px">${nis(p.price*q)}${p.unit?' '+p.unit:''}</span></div>`}).join('');
+  const left=Math.max(0,299-t.goods),pct=Math.min(100,t.goods/299*100);
+  pn.innerHTML=`<header><h2 id="dtitle">העגלה שלך</h2><button class="x" data-close aria-label="סגור">×</button></header><div class="items">${rows||'<div class="empty">העגלה ריקה. כדאי להתחיל מערכה לדירה.</div>'}</div><div class="sum"><div class="ship">${t.goods===0?'':left?`עוד ${nis(left)} למשלוח חינם`:'יש לך משלוח חינם'}</div><div class="bar"><i style="width:${pct}%"></i></div><div><span>סכום ביניים</span><span>${nis(t.sub)}</span></div><div><span>משלוח</span><span>${t.ship?nis(t.ship):'חינם'}</span></div><div class="tot"><span>סה״כ</span><span>${nis(t.total)}</span></div><button class="pay" data-checkout ${t.n?'':'disabled'}>המשך לתשלום</button></div>`};
+const open=()=>{view='cart';renderPanel();$('#drawer').classList.add('open');$('#panel .x')?.focus()};
+const close=()=>$('#drawer').classList.remove('open');
+let tt;const toast=m=>{const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1800)};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,[data-close]');if(!b)return;
+  if(b.dataset.cat){filter=b.dataset.cat;renderChips();renderGrid()}
+  else if(b.dataset.add){const id=b.dataset.add;cart[id]=(cart[id]||0)+1;if(id==='sub')cart.sub=1;save();renderCount();toast('נוסף לעגלה: '+find(id).name)}
+  else if(b.dataset.inc){cart[b.dataset.inc]++;if(b.dataset.inc==='sub')cart.sub=1;save();renderCount();renderPanel()}
+  else if(b.dataset.dec){const id=b.dataset.dec;if(--cart[id]<=0)delete cart[id];save();renderCount();renderPanel()}
+  else if('close' in b.dataset)close();
+  else if('checkout' in b.dataset){view='checkout';renderPanel()}
+  else if('back' in b.dataset){view='cart';renderPanel()}
+  else if(b.id==='openCart')open();
+});
+$('#shade').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+renderChips();renderGrid();renderKits();renderCount();
+}
+</script>
+</body>
+</html>
