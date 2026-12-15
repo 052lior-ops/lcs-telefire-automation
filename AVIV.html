@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVIV · ניהול כתובות IP</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Ccircle cx='16' cy='9' r='3.2' fill='white'/%3E%3Ccircle cx='8.5' cy='22' r='3.2' fill='white'/%3E%3Ccircle cx='23.5' cy='22' r='3.2' fill='white'/%3E%3Cpath d='M16 9 8.5 22M16 9l7.5 13M8.5 22h15' stroke='white' stroke-width='1.8' fill='none'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #f4f6fb; --panel: #ffffff; --panel-2: #f8fafc; --text: #0f172a; --muted: #64748b; --faint: #94a3b8;
+  --border: #e5e9f2; --accent: #4f46e5; --accent-2: #06b6d4; --accent-soft: rgba(79,70,229,.10);
+  --shadow: 0 1px 2px rgba(15,23,42,.04), 0 4px 16px rgba(15,23,42,.06);
+  --radius: 14px;
+  --green: #15803d; --green-bg: #dcfce7; --red: #b91c1c; --red-bg: #fee2e2; --orange: #c2410c; --orange-bg: #ffedd5;
+  --yellow: #a16207; --yellow-bg: #fef9c3; --purple: #7e22ce; --purple-bg: #f3e8ff; --blue: #1d4ed8; --blue-bg: #dbeafe;
+  --cyan: #0e7490; --cyan-bg: #cffafe; --gray: #475569; --gray-bg: #f1f5f9;
+  --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1020; --panel: #121a2e; --panel-2: #0f172a; --text: #e2e8f0; --muted: #94a3b8; --faint: #64748b;
+    --border: #1e2a45; --accent: #818cf8; --accent-soft: rgba(129,140,248,.14);
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+    --green: #4ade80; --green-bg: rgba(74,222,128,.12); --red: #f87171; --red-bg: rgba(248,113,113,.14);
+    --orange: #fb923c; --orange-bg: rgba(251,146,60,.14); --yellow: #facc15; --yellow-bg: rgba(250,204,21,.12);
+    --purple: #c084fc; --purple-bg: rgba(192,132,252,.14); --blue: #60a5fa; --blue-bg: rgba(96,165,250,.14);
+    --cyan: #22d3ee; --cyan-bg: rgba(34,211,238,.12); --gray: #cbd5e1; --gray-bg: rgba(148,163,184,.12);
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+.ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.mono { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
+[hidden] { display: none !important; }
+
+/* ---------- header ---------- */
+.top {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 14px; padding: 12px 24px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 10px; margin-inline-end: 10px; }
+.logo {
+  width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 4px 14px rgba(79,70,229,.35);
+}
+.brand .name { font-weight: 800; font-size: 19px; letter-spacing: .08em; }
+.brand .sub { font-size: 12px; color: var(--muted); margin-top: -3px; }
+.adapter {
+  display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 4px;
+  background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px;
+}
+.adapter > svg { color: var(--muted); margin-inline-start: 6px; flex: none; }
+.btn svg, .tile svg, .ic svg { flex: none; }
+.adapter select {
+  border: 0; background: transparent; padding: 6px 4px; min-width: 260px; max-width: 380px; outline: none; cursor: pointer;
+}
+.spacer { flex: 1; }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+}
+.badge.ok { background: var(--green-bg); color: var(--green); }
+.badge.warn { background: var(--orange-bg); color: var(--orange); cursor: pointer; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 36px; padding: 0 14px;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--panel); cursor: pointer; font-weight: 600;
+  transition: background .15s, border-color .15s, transform .05s, box-shadow .15s; white-space: nowrap;
+}
+.btn:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); background: var(--panel-2); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .5; cursor: default; }
+.btn.primary {
+  background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, var(--accent-2)));
+  color: #fff; border: 0; box-shadow: 0 4px 14px rgba(79,70,229,.35);
+}
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.big { height: 42px; padding: 0 22px; font-size: 15px; border-radius: 12px; }
+.btn.icon { width: 34px; padding: 0; }
+.btn.ghost { background: transparent; }
+.btn.danger { color: var(--red); }
+.btn.sm { height: 30px; padding: 0 10px; font-size: 13px; border-radius: 8px; }
+
+.progress { height: 3px; background: transparent; overflow: hidden; position: sticky; top: 63px; z-index: 19; }
+.progress.on::before {
+  content: ""; display: block; height: 100%; width: 35%;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
+  animation: slide 1.1s ease-in-out infinite;
+}
+@keyframes slide { from { transform: translateX(120%); } to { transform: translateX(-320%); } }
+
+/* ---------- layout ---------- */
+main { padding: 22px 24px 40px; max-width: 1500px; margin: 0 auto; }
+.netinfo { display: flex; flex-wrap: wrap; gap: 6px 20px; color: var(--muted); font-size: 13px; margin: 0 2px 16px; }
+.netinfo b { color: var(--text); font-weight: 600; }
+
+.kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+.kpi {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px;
+  box-shadow: var(--shadow); position: relative; overflow: hidden; cursor: pointer; transition: transform .15s, border-color .15s;
+}
+.kpi:hover { transform: translateY(-1px); border-color: color-mix(in srgb, var(--tone) 35%, var(--border)); }
+.kpi::after { content: ""; position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 4px; background: var(--tone); opacity: .9; }
+.kpi .label { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 8px; }
+.kpi .value { font-size: 30px; font-weight: 750; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.kpi .hint { font-size: 12px; color: var(--faint); }
+.kpi .ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; background: var(--tone-bg); color: var(--tone); }
+
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+.card-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+
+.tabs { display: flex; gap: 4px; background: var(--panel-2); border: 1px solid var(--border); padding: 4px; border-radius: 12px; }
+.tab {
+  border: 0; background: transparent; padding: 7px 14px; border-radius: 9px; cursor: pointer; font-weight: 600; color: var(--muted);
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.tab.active { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,.08); }
+.tab .count { font-size: 11px; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  border: 1px solid var(--border); background: var(--panel); padding: 4px 10px; border-radius: 999px; cursor: pointer;
+  font-size: 12.5px; display: inline-flex; align-items: center; gap: 6px; color: var(--muted);
+}
+.chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--tone, var(--faint)); }
+.search {
+  display: flex; align-items: center; gap: 6px; background: var(--panel-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 0 10px; height: 34px; min-width: 220px;
+}
+.search input { border: 0; background: transparent; outline: none; width: 100%; }
+.search svg { color: var(--faint); flex: none; }
+
+/* ---------- tables ---------- */
+.table-wrap { overflow: auto; max-height: calc(100vh - 330px); min-height: 260px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; }
+th {
+  position: sticky; top: 0; z-index: 1; background: var(--panel-2); color: var(--muted); font-weight: 600; font-size: 12.5px;
+  text-align: start; padding: 10px 14px; border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tbody tr { transition: background .1s; }
+tbody tr:hover { background: var(--panel-2); }
+tr.clickable { cursor: pointer; }
+tr.sel { background: var(--accent-soft) !important; }
+td.details { color: var(--muted); font-size: 13px; }
+td.actions { white-space: nowrap; text-align: end; width: 1%; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 9px; border-radius: 999px; font-size: 12.5px;
+  font-weight: 600; white-space: nowrap; background: var(--tone-bg); color: var(--tone);
+}
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.lat { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lat i { display: inline-block; height: 5px; border-radius: 3px; background: var(--green); opacity: .8; }
+
+.t-conflict { --tone: var(--red); --tone-bg: var(--red-bg); }
+.t-taken    { --tone: var(--red); --tone-bg: var(--red-bg); }
+.t-planErr  { --tone: var(--purple); --tone-bg: var(--purple-bg); }
+.t-wrongIp  { --tone: var(--orange); --tone-bg: var(--orange-bg); }
+.t-offline  { --tone: var(--gray); --tone-bg: var(--gray-bg); }
+.t-unknown  { --tone: var(--yellow); --tone-bg: var(--yellow-bg); }
+.t-ok       { --tone: var(--green); --tone-bg: var(--green-bg); }
+.t-self     { --tone: var(--blue); --tone-bg: var(--blue-bg); }
+.t-gateway  { --tone: var(--cyan); --tone-bg: var(--cyan-bg); }
+.t-accent   { --tone: var(--accent); --tone-bg: var(--accent-soft); }
+.t-problem  { --tone: var(--orange); --tone-bg: var(--orange-bg); }
+
+/* plan editor */
+.cell-input {
+  width: 100%; border: 1px solid transparent; background: transparent; border-radius: 8px; padding: 6px 8px; outline: none;
+}
+.cell-input:hover { border-color: var(--border); }
+.cell-input:focus { border-color: var(--accent); background: var(--panel); box-shadow: 0 0 0 3px var(--accent-soft); }
+.cell-input.bad { border-color: var(--red); background: var(--red-bg); }
+.cell-input.ltr-in { direction: ltr; text-align: right; font-family: var(--mono); font-size: 13px; }
+.save-state { font-size: 12px; color: var(--faint); margin-inline-start: auto; }
+
+/* empty state */
+.empty { padding: 60px 20px; text-align: center; color: var(--muted); }
+.empty .art {
+  width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 24px; display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent);
+}
+.empty h3 { margin: 0 0 6px; color: var(--text); font-size: 17px; }
+.empty p { margin: 0 0 16px; }
+
+/* ---------- drawer ---------- */
+.scrim { position: fixed; inset: 0; background: rgba(15,23,42,.35); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.drawer {
+  position: fixed; top: 0; bottom: 0; inset-inline-end: 0; width: 440px; max-width: 92vw; z-index: 41;
+  background: var(--panel); border-inline-start: 1px solid var(--border); box-shadow: -10px 0 40px rgba(15,23,42,.18);
+  transform: translateX(-105%); transition: transform .25s cubic-bezier(.2,.8,.2,1); display: flex; flex-direction: column;
+}
+.drawer.on { transform: none; }
+.drawer-head { padding: 20px 22px 16px; border-bottom: 1px solid var(--border); }
+.drawer-head .row { display: flex; align-items: flex-start; gap: 12px; }
+.drawer-head h2 { margin: 0; font-size: 22px; font-family: var(--mono); direction: ltr; text-align: right; }
+.drawer-head .devname { color: var(--muted); margin-top: 2px; }
+.drawer-body { padding: 18px 22px; overflow: auto; flex: 1; }
+.section-title { font-size: 12px; font-weight: 700; color: var(--faint); letter-spacing: .06em; text-transform: uppercase; margin: 18px 0 10px; }
+.section-title:first-child { margin-top: 0; }
+.kv { display: grid; grid-template-columns: 110px 1fr; gap: 8px 12px; font-size: 13.5px; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; }
+.note { padding: 12px 14px; border-radius: 12px; background: var(--tone-bg); color: var(--tone); font-size: 13.5px; font-weight: 500; }
+.access { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.access .tile {
+  border: 1px solid var(--border); background: var(--panel-2); border-radius: 12px; padding: 12px; text-align: start; cursor: pointer;
+  display: flex; gap: 10px; align-items: center; transition: border-color .15s, transform .05s;
+}
+.access .tile:hover { border-color: var(--accent); }
+.access .tile:active { transform: translateY(1px); }
+.access .tile[disabled] { opacity: .45; cursor: default; border-color: var(--border); }
+.access .tile .ti { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+.access .tile b { display: block; font-size: 13.5px; }
+.access .tile small { color: var(--muted); font-size: 12px; }
+.ports { display: flex; flex-wrap: wrap; gap: 6px; }
+.port { font-family: var(--mono); font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--gray-bg); color: var(--faint); }
+.port.open { background: var(--green-bg); color: var(--green); font-weight: 600; }
+.spinner { width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- dialog ---------- */
+dialog {
+  border: 1px solid var(--border); border-radius: 18px; padding: 0; width: 460px; max-width: 94vw;
+  background: var(--panel); color: var(--text); box-shadow: 0 30px 80px rgba(15,23,42,.35);
+}
+dialog::backdrop { background: rgba(15,23,42,.45); backdrop-filter: blur(2px); }
+.dlg-head { padding: 20px 22px 6px; }
+.dlg-head h3 { margin: 0; font-size: 18px; }
+.dlg-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.dlg-body { padding: 14px 22px; }
+.dlg-foot { padding: 14px 22px 20px; display: flex; gap: 8px; justify-content: flex-start; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+.seg button { border: 0; background: transparent; padding: 8px; border-radius: 9px; cursor: pointer; font-weight: 600; color: var(--muted); }
+.seg button.active { background: var(--panel); color: var(--text); box-shadow: 0 1px 3px rgba(15,23,42,.1); }
+.field { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
+.field label { color: var(--muted); font-size: 13px; }
+.field input {
+  height: 36px; border: 1px solid var(--border); border-radius: 10px; padding: 0 10px; background: var(--panel-2);
+  direction: ltr; text-align: right; font-family: var(--mono); outline: none;
+}
+.field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.field input:disabled { opacity: .5; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+/* ---------- toasts ---------- */
+#toasts { position: fixed; bottom: 20px; inset-inline-start: 20px; z-index: 60; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  min-width: 260px; max-width: 420px; padding: 12px 14px; border-radius: 12px; background: #0f172a; color: #e2e8f0;
+  box-shadow: 0 10px 30px rgba(15,23,42,.3); font-size: 13.5px; display: flex; gap: 10px; align-items: flex-start;
+  animation: pop .2s ease-out;
+}
+.toast .tdot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; background: var(--tone, #818cf8); }
+@keyframes pop { from { transform: translateY(8px); opacity: 0; } }
+
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, 1fr); } .brand .sub { display: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">
+      <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="8" r="3.4" fill="#fff"/><circle cx="7.5" cy="23" r="3.4" fill="#fff"/><circle cx="24.5" cy="23" r="3.4" fill="#fff"/><path d="M16 8 7.5 23M16 8l8.5 15M7.5 23h17" stroke="#fff" stroke-width="2" opacity=".85"/></svg>
+    </div>
+    <div><div class="name">AVIV</div><div class="sub">ניהול כתובות IP ברשת</div></div>
+  </div>
+
+  <div class="adapter" title="כרטיס הרשת שממנו סורקים">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 17v3M12 17v3M17 17v3M7 7V4M17 7V4"/></svg>
+    <select id="adapter"></select>
+    <button class="btn icon ghost sm" id="btnRefresh" title="רענון כרטיסי רשת">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>
+    </button>
+  </div>
+
+  <div class="spacer"></div>
+  <span id="adminBadge" class="badge"></span>
+  <button class="btn" id="btnSetIp">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    הגדרת IP למחשב
+  </button>
+  <button class="btn primary big" id="btnScan">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <span id="scanLabel">סריקת רשת</span>
+  </button>
+</header>
+<div class="progress" id="progress"></div>
+
+<main>
+  <div class="netinfo" id="netinfo"></div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="tabs">
+        <button class="tab active" data-tab="results">תוצאות סריקה <span class="count" id="cntResults">0</span></button>
+        <button class="tab" data-tab="plan">תוכנית כתובות <span class="count" id="cntPlan">0</span></button>
+      </div>
+
+      <!-- results toolbar -->
+      <div class="chips" id="chips" data-for="results"></div>
+      <div class="spacer" data-for="results"></div>
+      <label class="search" data-for="results">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" placeholder="חיפוש IP, MAC או שם…">
+      </label>
+      <button class="btn sm" id="btnAddUnknown" data-for="results" title="הוספת התקנים שנמצאו ואינם בתוכנית">+ הוסף לא מוכרים לתוכנית</button>
+      <button class="btn sm" id="btnExport" data-for="results">ייצוא לאקסל</button>
+
+      <!-- plan toolbar -->
+      <div class="spacer" data-for="plan" hidden></div>
+      <span class="save-state" id="saveState" data-for="plan" hidden></span>
+      <button class="btn sm" id="btnAddRow" data-for="plan" hidden>+ שורה חדשה</button>
+      <button class="btn sm" id="btnImport" data-for="plan" hidden>ייבוא מאקסל / CSV</button>
+      <button class="btn sm" id="btnAssign" data-for="plan" hidden>הקצאת כתובות פנויות</button>
+    </div>
+
+    <div id="view-results">
+      <div class="table-wrap" id="resultsWrap"></div>
+    </div>
+    <div id="view-plan" hidden>
+      <div class="table-wrap" id="planWrap"></div>
+    </div>
+  </div>
+</main>
+
+<!-- device drawer -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div class="row">
+      <div style="flex:1">
+        <h2 id="dIp"></h2>
+        <div class="devname" id="dName"></div>
+      </div>
+      <button class="btn icon ghost" id="dClose" title="סגירה">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div style="margin-top:10px" id="dPill"></div>
+  </div>
+  <div class="drawer-body" id="dBody"></div>
+</aside>
+
+<!-- set IP dialog -->
+<dialog id="dlgIp">
+  <form method="dialog" id="formIp">
+    <div class="dlg-head">
+      <h3>הגדרת כתובת IP למחשב</h3>
+      <p id="ipAdapterName"></p>
+    </div>
+    <div class="dlg-body">
+      <div class="seg" id="ipMode">
+        <button type="button" data-mode="static">כתובת קבועה</button>
+        <button type="button" data-mode="dhcp">אוטומטי (DHCP)</button>
+      </div>
+      <div class="field"><label>כתובת IP</label><input id="fIp" autocomplete="off"></div>
+      <div class="field"><label>מסכת רשת</label><input id="fMask" autocomplete="off"></div>
+      <div class="field"><label>Gateway</label><input id="fGw" autocomplete="off"></div>
+      <div class="field"><label>DNS ראשי</label><input id="fDns1" autocomplete="off"></div>
+      <div class="field"><label>DNS משני</label><input id="fDns2" autocomplete="off"></div>
+      <label class="check"><input type="checkbox" id="fCheck" checked> לבדוק שהכתובת פנויה לפני השינוי</label>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn primary" id="ipApply">החלה</button>
+      <button type="button" class="btn" id="ipCancel">ביטול</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- confirm dialog -->
+<dialog id="dlgConfirm">
+  <div class="dlg-head"><h3 id="cTitle"></h3><p id="cText"></p></div>
+  <div class="dlg-foot">
+    <button class="btn primary" id="cOk"></button>
+    <button class="btn" id="cCancel">ביטול</button>
+  </div>
+</dialog>
+
+<div id="toasts"></div>
+
+<script>
+"use strict";
+const TOKEN = new URLSearchParams(location.search).get("t") || "";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const KINDS = {
+  conflict: { label: "התנגשות IP", problem: true },
+  taken:    { label: "IP תפוס ע\"י אחר", problem: true },
+  planErr:  { label: "שגיאה בתוכנית", problem: true },
+  wrongIp:  { label: "כתובת שגויה", problem: true },
+  offline:  { label: "לא עונה", problem: true },
+  unknown:  { label: "לא בתוכנית" },
+  ok:       { label: "תקין" },
+  self:     { label: "המחשב הזה" },
+  gateway:  { label: "נתב (Gateway)" },
+};
+const PLAN_ERR = {
+  badIp: "כתובת IP לא תקינה", badMac: "MAC לא תקין", missing: "חסר IP וגם MAC",
+  selfIp: "זו הכתובת של המחשב הזה", dupIp: "אותו IP מופיע יותר מפעם אחת בתוכנית", dupMac: "אותו MAC מופיע יותר מפעם אחת בתוכנית",
+};
+const TYPES = ["מחשב", "מצלמה", "רכזת", "בקר", "מדפסת", "נתב", "מתג", "שרת", "טלפון", "אחר"];
+
+const state = {
+  adapters: [], admin: false, computer: "", plan: [], scan: null, filter: "all", search: "", tab: "results", busy: false,
+};
+
+/* ---------------- api ---------------- */
+async function api(path, body) {
+  let r;
+  try {
+    r = await fetch("/api/" + path, {
+      method: "POST", headers: { "X-Aviv-Token": TOKEN, "Content-Type": "application/json" }, body: JSON.stringify(body || {}),
+    });
+  } catch {
+    throw new Error("המנוע של AVIV לא זמין. סגרו את החלון והפעילו שוב את AVIV.");
+  }
+  const j = await r.json().catch(() => ({ error: "bad" }));
+  if (!r.ok || j.error === "server" || j.error === "forbidden") throw new Error(j.detail || j.error || ("HTTP " + r.status));
+  return j;
+}
+
+function toast(text, tone = "accent") {
+  const t = document.createElement("div");
+  t.className = "toast t-" + tone;
+  t.innerHTML = `<span class="tdot"></span><div>${esc(text)}</div>`;
+  $("#toasts").append(t);
+  setTimeout(() => { t.style.transition = "opacity .3s"; t.style.opacity = 0; setTimeout(() => t.remove(), 300); }, 4200);
+}
+
+function confirmBox(title, text, okText) {
+  return new Promise(res => {
+    const d = $("#dlgConfirm");
+    $("#cTitle").textContent = title; $("#cText").textContent = text; $("#cOk").textContent = okText;
+    const done = v => { d.close(); res(v); };
+    $("#cOk").onclick = () => done(true);
+    $("#cCancel").onclick = () => done(false);
+    d.oncancel = () => res(false);
+    d.showModal();
+  });
+}
+
+function setBusy(on) {
+  state.busy = on;
+  $("#progress").classList.toggle("on", on);
+  $$("button").forEach(b => { if (!b.closest("dialog") && !b.closest(".drawer")) b.disabled = on; });
+}
+
+/* ---------------- helpers ---------------- */
+const ipNum = ip => /^\d+\.\d+\.\d+\.\d+$/.test(ip) ? ip.split(".").reduce((a, o) => a * 256 + (+o), 0) : Infinity;
+const isIp = s => /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/.test(s);
+const isMac = s => !s || s.replace(/[^0-9a-f]/gi, "").length === 12 && !/[^0-9a-f:\-. ]/i.test(s);
+const fmtMac = s => { const h = (s || "").replace(/[^0-9a-f]/gi, "").toUpperCase(); return h.length === 12 ? h.match(/../g).join("-") : s; };
+const currentAdapter = () => state.adapters.find(a => String(a.index) === $("#adapter").value);
+const today = () => new Date().toLocaleDateString("he-IL");
+
+function describe(r) {
+  const f = r.flags || [];
+  switch (r.kind) {
+    case "conflict": return f.includes("selfDup") ? "Windows מדווח שהכתובת של המחשב הזה כפולה ברשת!"
+      : `${r.macs.length} התקנים עונים לאותה כתובת. נתקו אחד מהם ושנו לו כתובת.`;
+    case "taken": return `הכתובת תפוסה ע"י התקן אחר (MAC ${r.takenBy}).` +
+      (r.foundAt.length ? ` ההתקן עצמו נמצא ב-${r.foundAt.join(", ")}.` : " ההתקן עצמו לא נמצא ברשת.");
+    case "planErr": return r.errors.map(e => PLAN_ERR[e] || e).join(" · ");
+    case "wrongIp": return `ההתקן נמצא בכתובת ${r.foundAt.join(", ")} במקום ${r.ip || "—"}.`;
+    case "offline": return r.ip ? "לא עונה. בדקו חשמל, כבל, ושהכתובת הוגדרה בהתקן." : "ה-MAC לא נמצא ברשת ואין IP מתוכנן.";
+    case "unknown": return f.includes("noPing") ? "התקן לא מוכר · חוסם פינג (עונה ל-ARP)" : "התקן לא מוכר ברשת";
+    case "ok": return f.includes("remote") ? "מחוץ לרשת המקומית · נבדק בפינג בלבד"
+      : f.includes("suggestMac") ? "מומלץ להוסיף את ה-MAC לתוכנית כדי לזהות התנגשויות"
+      : f.includes("noPing") ? "חוסם פינג (עונה ל-ARP)" : "";
+    case "self": return "המחשב שממנו רצה הסריקה";
+    case "gateway": return "שער היציאה של הרשת";
+  }
+  return "";
+}
+
+/* ---------------- rendering ---------------- */
+function renderAdapters() {
+  const sel = $("#adapter"), prev = sel.value;
+  sel.innerHTML = state.adapters.length
+    ? state.adapters.map(a => `<option value="${a.index}">${esc(a.name)} · ${a.ip}/${a.prefix}</option>`).join("")
+    : `<option value="">אין כרטיס רשת מחובר</option>`;
+  if (state.adapters.some(a => String(a.index) === prev)) sel.value = prev;
+  renderNetInfo();
+}
+
+function renderNetInfo() {
+  const a = currentAdapter();
+  $("#netinfo").innerHTML = a ? [
+    ["כתובת", `<span class="ltr mono">${a.ip}/${a.prefix}</span>`],
+    ["Gateway", `<span class="ltr mono">${a.gateway || "—"}</span>`],
+    ["DNS", `<span class="ltr mono">${(a.dns || []).join(", ") || "—"}</span>`],
+    ["סוג", a.dhcp ? "DHCP" : "סטטית"],
+    ["MAC", `<span class="ltr mono">${a.mac}</span>`],
+    ["מהירות", esc(a.speed)],
+    ["מחשב", esc(state.computer)],
+  ].map(([k, v]) => `<span>${k}: <b>${v}</b></span>`).join("") : "";
+  const b = $("#adminBadge");
+  b.className = "badge " + (state.admin ? "ok" : "warn");
+  b.textContent = state.admin ? "✓ מצב מנהל" : "⚠ ללא הרשאות מנהל";
+  b.title = state.admin ? "" : "לחצו כדי להפעיל מחדש כמנהל (נדרש להגדרת IP ולאיתור התנגשויות מדויק)";
+}
+
+function counts() {
+  const c = {}; (state.scan?.results || []).forEach(r => c[r.kind] = (c[r.kind] || 0) + 1); return c;
+}
+
+function renderKpis() {
+  const c = counts(), s = state.scan;
+  const problems = ["conflict", "taken", "planErr", "wrongIp", "offline"].reduce((a, k) => a + (c[k] || 0), 0);
+  const items = [
+    { k: "all", tone: "t-accent", label: "התקנים פעילים", value: s ? s.alive : "—", hint: s ? `נסרקו ${s.scanned} כתובות · ${s.at}` : "טרם בוצעה סריקה",
+      ic: '<path d="M4 12h3l3-8 4 16 3-8h3"/>' },
+    { k: "ok", tone: "t-ok", label: "תקינים", value: s ? (c.ok || 0) : "—", hint: "תואמים לתוכנית", ic: '<path d="m5 12 5 5 9-10"/>' },
+    { k: "problems", tone: "t-problem", label: "בעיות", value: s ? problems : "—", hint: "דורשות טיפול", ic: '<path d="M12 8v5M12 16.5v.5"/><circle cx="12" cy="12" r="9"/>' },
+    { k: "conflict", tone: "t-conflict", label: "התנגשויות IP", value: s ? (c.conflict || 0) + (c.taken || 0) : "—", hint: "כתובת אחת, כמה התקנים", ic: '<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/>' },
+    { k: "unknown", tone: "t-unknown", label: "לא בתוכנית", value: s ? (c.unknown || 0) : "—", hint: "התקנים לא מוכרים", ic: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.5"/>' },
+  ];
+  $("#kpis").innerHTML = items.map(i => `
+    <div class="kpi ${i.tone}" data-k="${i.k}">
+      <div class="label"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">${i.ic}</svg></span>${i.label}</div>
+      <div class="value">${i.value}</div>
+      <div class="hint">${i.hint}</div>
+    </div>`).join("");
+}
+
+function filtered() {
+  const q = state.search.trim().toLowerCase();
+  return (state.scan?.results || []).filter(r => {
+    if (state.filter === "problems" && !KINDS[r.kind]?.problem) return false;
+    if (state.filter === "conflict" && !["conflict", "taken"].includes(r.kind)) return false;
+    if (!["all", "problems", "conflict"].includes(state.filter) && r.kind !== state.filter) return false;
+    if (q && ![r.ip, r.name, r.type, ...(r.macs || [])].join(" ").toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function renderChips() {
+  const c = counts(), total = state.scan?.results.length || 0;
+  const problems = ["conflict", "taken", "planErr", "wrongIp", "offline"].reduce((a, k) => a + (c[k] || 0), 0);
+  const chips = [["all", "הכל", total, ""], ["problems", "בעיות", problems, "t-problem"]]
+    .concat(Object.keys(KINDS).filter(k => c[k]).map(k => [k, KINDS[k].label, c[k], "t-" + k]));
+  $("#chips").innerHTML = state.scan ? chips.map(([k, l, n, t]) =>
+    `<button class="chip ${t} ${state.filter === k ? "active" : ""}" data-f="${k}"><span class="dot"></span>${l} <b>${n}</b></button>`).join("") : "";
+}
+
+function latency(rtt) {
+  if (rtt == null) return `<span style="color:var(--faint)">—</span>`;
+  const w = Math.max(4, Math.min(60, 4 + rtt * 1.2));
+  const col = rtt < 20 ? "var(--green)" : rtt < 100 ? "var(--yellow)" : "var(--red)";
+  return `<span class="lat"><i style="width:${w}px;background:${col}"></i><span class="ltr">${rtt} ms</span></span>`;
+}
+
+function renderResults() {
+  $("#cntResults").textContent = state.scan?.results.length || 0;
+  renderChips();
+  const wrap = $("#resultsWrap");
+  if (!state.scan) {
+    wrap.innerHTML = `<div class="empty">
+      <div class="art"><svg width="40" height="40" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="16" cy="8" r="3.4"/><circle cx="7.5" cy="23" r="3.4"/><circle cx="24.5" cy="23" r="3.4"/><path d="M14.3 11 9.2 20M17.7 11l5.1 9M11 23h10"/></svg></div>
+      <h3>עדיין לא נסרקה הרשת</h3>
+      <p>סריקה בודקת את כל הכתובות ברשת, משווה לתוכנית הכתובות ומאתרת התנגשויות.</p>
+      <button class="btn primary" onclick="doScan()">התחלת סריקה</button></div>`;
+    return;
+  }
+  const rows = filtered();
+  if (!rows.length) { wrap.innerHTML = `<div class="empty"><h3>אין תוצאות</h3><p>אין שורות שמתאימות לסינון הנוכחי.</p></div>`; return; }
+  wrap.innerHTML = `<table><thead><tr>
+      <th>סטטוס</th><th>כתובת IP</th><th>MAC</th><th>שם</th><th>סוג</th><th>זמן תגובה</th><th>פירוט</th><th></th>
+    </tr></thead><tbody>${rows.map(r => `
+      <tr class="clickable" data-ip="${esc(r.ip)}" data-i="${state.scan.results.indexOf(r)}">
+        <td><span class="pill t-${r.kind}">${KINDS[r.kind]?.label || r.kind}</span></td>
+        <td><span class="ltr mono">${esc(r.ip) || "—"}</span></td>
+        <td><span class="ltr mono">${(r.macs || []).map(esc).join("<br>") || "—"}</span></td>
+        <td>${esc(r.name) || `<span style="color:var(--faint)">—</span>`}</td>
+        <td>${esc(r.type)}</td>
+        <td>${latency(r.rtt)}</td>
+        <td class="details">${esc(describe(r))}</td>
+        <td class="actions">${r.ip && r.kind !== "self" ? `<button class="btn sm" data-open="${state.scan.results.indexOf(r)}">ניהול ›</button>` : ""}</td>
+      </tr>`).join("")}</tbody></table>`;
+}
+
+function planStatus(i) {
+  const r = state.scan?.results.find(x => x.planIndex === i);
+  return r ? `<span class="pill t-${r.kind}" title="${esc(describe(r))}">${KINDS[r.kind].label}</span>` : "";
+}
+
+function renderPlan() {
+  $("#cntPlan").textContent = state.plan.filter(p => p.name || p.ip || p.mac).length;
+  const wrap = $("#planWrap");
+  if (!state.plan.length) {
+    wrap.innerHTML = `<div class="empty">
+      <div class="art"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div>
+      <h3>תוכנית הכתובות ריקה</h3>
+      <p>הוסיפו התקנים ידנית, ייבאו מאקסל, או סרקו את הרשת והוסיפו את ההתקנים שנמצאו.</p>
+      <button class="btn primary" onclick="addRow()">+ הוספת התקן</button>
+      <button class="btn" onclick="doImport()">ייבוא מאקסל / CSV</button></div>`;
+    return;
+  }
+  wrap.innerHTML = `<datalist id="types">${TYPES.map(t => `<option value="${t}">`).join("")}</datalist>
+    <table><thead><tr><th style="width:4%">#</th><th style="width:22%">שם ההתקן</th><th style="width:12%">סוג</th>
+      <th style="width:16%">MAC</th><th style="width:14%">IP מתוכנן</th><th>הערות</th><th style="width:12%">מצב בסריקה</th><th></th></tr></thead>
+    <tbody>${state.plan.map((p, i) => `
+      <tr data-row="${i}">
+        <td style="color:var(--faint)">${i + 1}</td>
+        <td><input class="cell-input" data-k="name" value="${esc(p.name)}" placeholder="למשל: מצלמה כניסה"></td>
+        <td><input class="cell-input" data-k="type" value="${esc(p.type)}" list="types"></td>
+        <td><input class="cell-input ltr-in ${isMac(p.mac) ? "" : "bad"}" data-k="mac" value="${esc(p.mac)}" placeholder="AA-BB-CC-DD-EE-FF"></td>
+        <td><input class="cell-input ltr-in ${!p.ip || isIp(p.ip) ? "" : "bad"}" data-k="ip" value="${esc(p.ip)}" placeholder="192.168.1.20"></td>
+        <td><input class="cell-input" data-k="notes" value="${esc(p.notes)}"></td>
+        <td>${planStatus(i)}</td>
+        <td class="actions">
+          ${isIp(p.ip) ? `<button class="btn sm ghost" data-popen="${i}" title="ניהול ההתקן">ניהול ›</button>` : ""}
+          <button class="btn sm icon ghost danger" data-del="${i}" title="מחיקה">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+          </button>
+        </td>
+      </tr>`).join("")}</tbody></table>`;
+}
+
+function renderAll() { renderNetInfo(); renderKpis(); renderResults(); renderPlan(); }
+
+/* ---------------- tabs & filters ---------------- */
+function setTab(t) {
+  state.tab = t;
+  $$(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+  $("#view-results").hidden = t !== "results";
+  $("#view-plan").hidden = t !== "plan";
+  $$("[data-for]").forEach(el => el.hidden = el.dataset.for !== t);
+}
+$$(".tab").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+$("#chips").onclick = e => { const c = e.target.closest(".chip"); if (c) { state.filter = c.dataset.f; renderResults(); } };
+$("#kpis").onclick = e => {
+  const k = e.target.closest(".kpi")?.dataset.k; if (!k || !state.scan) return;
+  state.filter = k; setTab("results"); renderResults();
+};
+$("#search").oninput = e => { state.search = e.target.value; renderResults(); };
+
+/* ---------------- plan editing ---------------- */
+let saveTimer = null;
+function scheduleSave() {
+  $("#saveState").textContent = "שומר…";
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try { await api("plan", { plan: state.plan }); $("#saveState").textContent = "✓ נשמר"; }
+    catch (e) { $("#saveState").textContent = "שגיאה בשמירה"; toast(e.message, "conflict"); }
+  }, 700);
+}
+function addRow(row) {
+  state.plan.push(Object.assign({ name: "", type: "", mac: "", ip: "", notes: "" }, row || {}));
+  renderPlan(); scheduleSave();
+  if (!row) { setTab("plan"); const ins = $$('#planWrap tr[data-row] input[data-k="name"]'); ins[ins.length - 1]?.focus(); }
+}
+window.addRow = addRow;
+$("#planWrap").addEventListener("input", e => {
+  const inp = e.target.closest(".cell-input"); if (!inp) return;
+  const i = +inp.closest("tr").dataset.row, k = inp.dataset.k;
+  state.plan[i][k] = inp.value;
+  if (k === "ip") inp.classList.toggle("bad", !!inp.value && !isIp(inp.value.trim()));
+  if (k === "mac") inp.classList.toggle("bad", !isMac(inp.value.trim()));
+  scheduleSave();
+});
+$("#planWrap").addEventListener("change", e => {
+  const inp = e.target.closest(".cell-input"); if (!inp || inp.dataset.k !== "mac") return;
+  const i = +inp.closest("tr").dataset.row;
+  state.plan[i].mac = inp.value = fmtMac(inp.value.trim());
+  scheduleSave();
+});
+$("#planWrap").addEventListener("click", e => {
+  const d = e.target.closest("[data-del]");
+  if (d) { state.plan.splice(+d.dataset.del, 1); state.scan = null; renderAll(); scheduleSave(); toast("השורה נמחקה. סרקו שוב כדי לעדכן את המצב."); return; }
+  const o = e.target.closest("[data-popen]");
+  if (o) { const p = state.plan[+o.dataset.popen]; const r = state.scan?.results.find(x => x.planIndex === +o.dataset.popen);
+           openDrawer(r || { kind: null, ip: p.ip, name: p.name, type: p.type, macs: p.mac ? [p.mac] : [], flags: [], foundAt: [], errors: [] }); }
+});
+$("#btnAddRow").onclick = () => addRow();
+
+/* ---------------- actions ---------------- */
+async function loadState() {
+  const s = await api("state");
+  state.adapters = s.adapters || []; state.admin = !!s.admin; state.computer = s.computer || "";
+  state.plan = (s.plan || []).map(p => ({ name: p.name || "", type: p.type || "", mac: p.mac || "", ip: p.ip || "", notes: p.notes || "" }));
+  renderAdapters(); renderAll();
+}
+
+async function doScan() {
+  const a = currentAdapter();
+  if (!a) { toast("בחרו כרטיס רשת מחובר.", "conflict"); return; }
+  setBusy(true);
+  const t0 = Date.now();
+  const tick = setInterval(() => $("#scanLabel").textContent = `סורק… ${Math.round((Date.now() - t0) / 1000)} שנ׳`, 500);
+  try {
+    state.scan = await api("scan", { adapter: a.index, plan: state.plan });
+    state.filter = "all";
+    renderAll();
+    const c = counts(), problems = ["conflict", "taken", "planErr", "wrongIp", "offline"].reduce((x, k) => x + (c[k] || 0), 0);
+    toast(problems ? `הסריקה הסתיימה · נמצאו ${problems} בעיות` : "הסריקה הסתיימה · אין בעיות", problems ? "problem" : "ok");
+  } catch (e) { toast("שגיאה בסריקה: " + e.message, "conflict"); }
+  finally { clearInterval(tick); $("#scanLabel").textContent = "סריקת רשת"; setBusy(false); }
+}
+window.doScan = doScan;
+$("#btnScan").onclick = doScan;
+
+$("#btnRefresh").onclick = async () => {
+  try { const s = await api("adapters"); state.adapters = s.adapters || []; renderAdapters(); toast("רשימת כרטיסי הרשת עודכנה"); }
+  catch (e) { toast(e.message, "conflict"); }
+};
+$("#adapter").onchange = () => { state.scan = null; renderAll(); };
+
+async function doImport() {
+  try {
+    const r = await api("import");
+    if (r.cancel) return;
+    if (r.error) { toast("לא ניתן לקרוא את הקובץ (אם זה אקסל: האם Excel מותקן? אפשר לשמור כ-CSV). " + (r.detail || ""), "conflict"); return; }
+    if (state.plan.length && !(await confirmBox("להחליף את התוכנית?", `הקובץ ${r.file} מכיל ${r.plan.length} התקנים. התוכנית הנוכחית תוחלף.`, "החלפה"))) return;
+    state.plan = r.plan.map(p => ({ name: p.name || "", type: p.type || "", mac: p.mac || "", ip: p.ip || "", notes: p.notes || "" }));
+    state.scan = null; renderAll(); setTab("plan"); scheduleSave();
+    toast(`יובאו ${state.plan.length} התקנים מ-${r.file}`, "ok");
+  } catch (e) { toast(e.message, "conflict"); }
+}
+window.doImport = doImport;
+$("#btnImport").onclick = doImport;
+
+$("#btnAssign").onclick = async () => {
+  const a = currentAdapter(); if (!a) return;
+  if (!state.scan && !(await confirmBox("לסרוק קודם?", "בלי סריקה אי אפשר לדעת אילו כתובות תפוסות בפועל ברשת. מומלץ לסרוק לפני הקצאה.", "סריקה והקצאה"))) return;
+  if (!state.scan) await doScan();
+  try {
+    const r = await api("assign", { adapter: a.index, plan: state.plan });
+    state.plan = r.plan.map(p => ({ name: p.name || "", type: p.type || "", mac: p.mac || "", ip: p.ip || "", notes: p.notes || "" }));
+    renderPlan(); scheduleSave();
+    toast(r.assigned ? `הוקצו ${r.assigned} כתובות פנויות` : "אין התקנים בלי כתובת", r.assigned ? "ok" : "accent");
+    if (r.short) toast("אין מספיק כתובות פנויות ברשת לכל ההתקנים", "conflict");
+  } catch (e) { toast(e.message, "conflict"); }
+};
+
+$("#btnAddUnknown").onclick = () => {
+  const unk = (state.scan?.results || []).filter(r => r.kind === "unknown");
+  if (!unk.length) { toast("אין התקנים לא מוכרים להוספה"); return; }
+  unk.forEach(r => state.plan.push({ name: "", type: "", mac: r.macs[0] || "", ip: r.ip, notes: "נוסף מסריקה " + today() }));
+  state.scan = null; renderAll(); setTab("plan"); scheduleSave();
+  toast(`נוספו ${unk.length} התקנים לתוכנית · מלאו להם שם`, "ok");
+};
+
+$("#btnExport").onclick = async () => {
+  if (!state.scan) { toast("אין תוצאות לייצוא. סרקו קודם."); return; }
+  const rows = [["סטטוס", "IP", "MAC", "שם", "סוג", "זמן תגובה (ms)", "פירוט"]]
+    .concat(state.scan.results.map(r => [KINDS[r.kind].label, r.ip, (r.macs || []).join(" / "), r.name, r.type, r.rtt ?? "", describe(r)]));
+  try { const r = await api("export", { rows }); if (r.ok) toast("הדוח נשמר: " + r.path, "ok"); }
+  catch (e) { toast(e.message, "conflict"); }
+};
+
+async function elevate() {
+  if (!(await confirmBox("הפעלה כמנהל", "AVIV ייפתח מחדש עם הרשאות מנהל (Windows יבקש אישור). התוכנית נשמרת.", "הפעלה מחדש כמנהל"))) return;
+  try {
+    const r = await api("elevate", { plan: state.plan });
+    if (!r.ok) { toast("ההפעלה כמנהל בוטלה"); return; }
+    document.body.innerHTML = `<div class="empty" style="padding-top:20vh"><h3>AVIV נפתח מחדש כמנהל</h3><p>אפשר לסגור את החלון הזה.</p></div>`;
+    setTimeout(() => window.close(), 1500);
+  } catch (e) { toast(e.message, "conflict"); }
+}
+$("#adminBadge").onclick = () => { if (!state.admin) elevate(); };
+
+/* ---------------- set IP dialog ---------------- */
+let ipMode = "static";
+function setIpMode(m) {
+  ipMode = m;
+  $$("#ipMode button").forEach(b => b.classList.toggle("active", b.dataset.mode === m));
+  ["#fIp", "#fMask", "#fGw", "#fDns1", "#fDns2", "#fCheck"].forEach(s => $(s).disabled = m === "dhcp");
+}
+$$("#ipMode button").forEach(b => b.onclick = () => setIpMode(b.dataset.mode));
+$("#btnSetIp").onclick = async () => {
+  const a = currentAdapter();
+  if (!a) { toast("בחרו כרטיס רשת מחובר.", "conflict"); return; }
+  if (!state.admin) { elevate(); return; }
+  $("#ipAdapterName").textContent = `${a.name} · ${a.description}`;
+  $("#fIp").value = a.ip; $("#fMask").value = a.mask; $("#fGw").value = a.gateway || "";
+  $("#fDns1").value = a.dns?.[0] || ""; $("#fDns2").value = a.dns?.[1] || "";
+  setIpMode(a.dhcp ? "dhcp" : "static");
+  $("#dlgIp").showModal();
+};
+$("#ipCancel").onclick = () => $("#dlgIp").close();
+$("#ipApply").onclick = async () => {
+  const a = currentAdapter();
+  const btn = $("#ipApply"); btn.disabled = true; btn.innerHTML = `<span class="spinner"></span> מחיל…`;
+  const ERR = { badIp: "כתובת IP לא תקינה", badMask: "מסכת רשת לא תקינה (למשל 255.255.255.0 או 24)", badGw: "Gateway לא תקין",
+    badDns: "DNS לא תקין", gwSubnet: "ה-Gateway לא באותה רשת כמו הכתובת", notAdmin: "נדרשות הרשאות מנהל", failed: "השינוי נכשל" };
+  try {
+    const r = await api("setip", { adapter: a.index, dhcp: ipMode === "dhcp", ip: $("#fIp").value, mask: $("#fMask").value,
+      gateway: $("#fGw").value, dns1: $("#fDns1").value, dns2: $("#fDns2").value, checkFree: $("#fCheck").checked });
+    if (r.ok) {
+      $("#dlgIp").close(); toast("הכתובת עודכנה: " + r.mode, "ok");
+      const s = await api("adapters"); state.adapters = s.adapters || []; state.scan = null; renderAdapters(); renderAll();
+    } else if (r.error === "taken") {
+      toast(`הכתובת תפוסה ע"י התקן אחר${r.detail ? " (MAC " + r.detail + ")" : ""}. בחרו כתובת אחרת.`, "conflict");
+    } else {
+      toast((ERR[r.error] || r.error) + (r.detail ? ": " + r.detail : ""), "conflict");
+    }
+  } catch (e) { toast(e.message, "conflict"); }
+  finally { btn.disabled = false; btn.textContent = "החלה"; }
+};
+
+/* ---------------- device drawer ---------------- */
+const ACCESS = [
+  { kind: "http",   ports: [80, 8080, 8000, 81], title: "ממשק ניהול (Web)", sub: "פתיחה בדפדפן", ic: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>' },
+  { kind: "https",  ports: [443, 8443],          title: "ממשק ניהול מאובטח", sub: "HTTPS בדפדפן", ic: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>' },
+  { kind: "rdp",    ports: [3389],               title: "שולחן עבודה מרוחק", sub: "Remote Desktop", ic: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>' },
+  { kind: "ssh",    ports: [22],                 title: "SSH", sub: "טרמינל מאובטח", ic: '<path d="m5 8 4 4-4 4M12 16h7"/>' },
+  { kind: "telnet", ports: [23],                 title: "Telnet", sub: "טרמינל", ic: '<path d="m5 8 4 4-4 4M12 16h7"/>' },
+  { kind: "share",  ports: [445],                title: "תיקיות משותפות", sub: "סייר הקבצים", ic: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>' },
+  { kind: "ping",   ports: [],                   title: "פינג רציף", sub: "מעקב חיבור", ic: '<path d="M4 12h3l3-8 4 16 3-8h3"/>' },
+];
+let drawerDev = null;
+
+function openDrawer(r) {
+  drawerDev = r;
+  $("#dIp").textContent = r.ip || "—";
+  $("#dName").textContent = [r.name, r.type].filter(Boolean).join(" · ") || "התקן ללא שם";
+  $("#dPill").innerHTML = r.kind ? `<span class="pill t-${r.kind}">${KINDS[r.kind].label}</span>` : "";
+  const d = r.kind ? describe(r) : "";
+  $("#dBody").innerHTML = `
+    ${d && KINDS[r.kind]?.problem ? `<div class="note t-${r.kind}" style="margin-bottom:16px">${esc(d)}</div>` : ""}
+    <div class="section-title">פרטים</div>
+    <dl class="kv">
+      <dt>כתובת IP</dt><dd><span class="ltr mono">${esc(r.ip) || "—"}</span></dd>
+      <dt>MAC</dt><dd><span class="ltr mono">${(r.macs || []).map(esc).join("<br>") || "—"}</span></dd>
+      <dt>זמן תגובה</dt><dd id="dRtt">${latency(r.rtt)}</dd>
+      ${d && !KINDS[r.kind]?.problem ? `<dt>הערה</dt><dd>${esc(d)}</dd>` : ""}
+    </dl>
+    <div class="section-title">גישה להתקן</div>
+    <div class="access" id="dAccess">${ACCESS.map(a => `
+      <button class="tile" data-kind="${a.kind}" ${a.ports.length ? "disabled" : ""}>
+        <span class="ti"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${a.ic}</svg></span>
+        <span><b>${a.title}</b><small data-sub>${a.ports.length ? "בודק…" : a.sub}</small></span>
+      </button>`).join("")}</div>
+    <div class="section-title">פורטים פתוחים</div>
+    <div class="ports" id="dPorts"><span class="spinner"></span> <span style="color:var(--muted);font-size:13px">בודק פורטים…</span></div>
+    <div class="section-title">פעולות</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn sm" id="dRecheck">בדיקה חוזרת</button>
+      ${r.planIndex == null || r.planIndex < 0 ? `<button class="btn sm" id="dAddPlan">+ הוספה לתוכנית</button>` : ""}
+      <button class="btn sm" id="dCopy">העתקת IP</button>
+    </div>`;
+  $("#drawer").classList.add("on"); $("#scrim").classList.add("on"); $("#drawer").setAttribute("aria-hidden", "false");
+  $("#dRecheck").onclick = () => probePorts(r.ip);
+  $("#dCopy").onclick = () => { navigator.clipboard?.writeText(r.ip); toast("הכתובת הועתקה"); };
+  const add = $("#dAddPlan");
+  if (add) add.onclick = () => { addRow({ ip: r.ip, mac: r.macs?.[0] || "", notes: "נוסף מסריקה " + today() }); add.remove(); toast("ההתקן נוסף לתוכנית", "ok"); };
+  if (r.ip) probePorts(r.ip);
+}
+
+async function probePorts(ip) {
+  $("#dPorts").innerHTML = `<span class="spinner"></span> <span style="color:var(--muted);font-size:13px">בודק פורטים…</span>`;
+  try {
+    const res = await api("ports", { ip });
+    if (!drawerDev || drawerDev.ip !== ip) return;
+    $("#dRtt").innerHTML = res.alive ? latency(res.rtt) : `<span style="color:var(--red)">לא עונה לפינג</span>`;
+    $("#dPorts").innerHTML = res.ports.map(p => `<span class="port ${p.open ? "open" : ""}" title="${p.service}">${p.port} ${p.service}</span>`).join("");
+    const open = res.ports.filter(p => p.open).map(p => p.port);
+    $$("#dAccess .tile").forEach(t => {
+      const a = ACCESS.find(x => x.kind === t.dataset.kind);
+      if (!a.ports.length) return;
+      const port = a.ports.find(p => open.includes(p));
+      t.disabled = !port; t.dataset.port = port || "";
+      $("[data-sub]", t).textContent = port ? `${a.sub} · פורט ${port}` : "לא זמין בהתקן";
+    });
+  } catch (e) { $("#dPorts").textContent = e.message; }
+}
+
+document.addEventListener("click", async e => {
+  const t = e.target.closest("#dAccess .tile"); if (!t || t.disabled || !drawerDev) return;
+  const body = { ip: drawerDev.ip, kind: t.dataset.kind, port: +(t.dataset.port || 0) };
+  try {
+    const r = await api("open", body);
+    if (r.error === "noTelnet") toast("Telnet לא מותקן ב-Windows. אפשר להפעיל אותו ב'הפעלה או ביטול של תכונות Windows'.", "conflict");
+    else toast("נפתח: " + t.querySelector("b").textContent, "ok");
+  } catch (err) { toast(err.message, "conflict"); }
+});
+
+function closeDrawer() { drawerDev = null; $("#drawer").classList.remove("on"); $("#scrim").classList.remove("on"); $("#drawer").setAttribute("aria-hidden", "true"); }
+$("#dClose").onclick = closeDrawer;
+$("#scrim").onclick = closeDrawer;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDrawer(); });
+$("#resultsWrap").addEventListener("click", e => {
+  const tr = e.target.closest("tr.clickable"); if (!tr) return;
+  const r = state.scan.results[+tr.dataset.i];
+  if (r.ip && r.kind !== "self") openDrawer(r);
+});
+
+/* ---------------- lifecycle ---------------- */
+setInterval(() => api("ping").catch(() => {}), 30000);
+addEventListener("pagehide", () => navigator.sendBeacon("/api/bye?t=" + encodeURIComponent(TOKEN), ""));
+
+setTab("results");
+renderKpis(); renderResults();
+loadState().catch(e => toast(e.message, "conflict"));
+</script>
+</body>
+</html>

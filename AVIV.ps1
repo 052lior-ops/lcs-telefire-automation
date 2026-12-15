@@ -1,17 +1,19 @@
-﻿# AVIV - ניהול כתובות IP ברשת: תוכנית כתובות, סריקה, פינג, איתור התנגשויות והגדרת IP.
-# Windows PowerShell 5.1+, ללא התקנה. להפעלה: AVIV.bat (או קליק ימני > Run with PowerShell).
-# הקובץ חייב להישמר כ-UTF-8 עם BOM, אחרת העברית תשתבש ב-PowerShell 5.1.
+﻿﻿# AVIV - IP management: address plan, scan, ping, conflict detection, set IP, device access.
+# Windows PowerShell 5.1+, no installation. Start with AVIV.bat.
+# This script is the engine: it serves AVIV.html on a private localhost port and opens it
+# as an app window (Microsoft Edge / Chrome in app mode). It exits when the window closes.
+# Keep this file saved as UTF-8 with BOM (it contains Hebrew dialog text).
 
-$ErrorActionPreference = "Continue"
+$ErrorActionPreference = "Stop"
 
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
-[System.Windows.Forms.Application]::EnableVisualStyles()
 
 Add-Type @"
 using System;
 using System.Net;
 using System.Net.NetworkInformation;
+using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -52,28 +54,54 @@ public static class AvivNet {
         return h;
     }
 
-    public static Task<AvivHost[]> ScanAsync(string[] ips, bool[] arp, int timeout) {
+    static void EnsureThreads() {
         int w, c;
         ThreadPool.GetMinThreads(out w, out c);
         if (w < 96) ThreadPool.SetMinThreads(96, c);
-        return Task.Run(() => {
-            AvivHost[] res = new AvivHost[ips.Length];
-            ParallelOptions o = new ParallelOptions();
-            o.MaxDegreeOfParallelism = 96;
-            Parallel.For(0, ips.Length, o, i => { res[i] = Probe(ips[i], timeout, arp[i]); });
-            return res;
-        });
+    }
+
+    public static AvivHost[] Scan(string[] ips, bool[] arp, int timeout) {
+        EnsureThreads();
+        AvivHost[] res = new AvivHost[ips.Length];
+        ParallelOptions o = new ParallelOptions();
+        o.MaxDegreeOfParallelism = 96;
+        Parallel.For(0, ips.Length, o, i => { res[i] = Probe(ips[i], timeout, arp[i]); });
+        return res;
+    }
+
+    public static bool TcpOpen(string ip, int port, int timeout) {
+        using (TcpClient c = new TcpClient()) {
+            try {
+                IAsyncResult ar = c.BeginConnect(ip, port, null, null);
+                if (!ar.AsyncWaitHandle.WaitOne(timeout)) return false;
+                c.EndConnect(ar);
+                return true;
+            } catch { return false; }
+        }
+    }
+
+    public static bool[] Ports(string ip, int[] ports, int timeout) {
+        EnsureThreads();
+        bool[] res = new bool[ports.Length];
+        Parallel.For(0, ports.Length, i => { res[i] = TcpOpen(ip, ports[i], timeout); });
+        return res;
     }
 }
 "@
 
-$AppTitle  = "AVIV - ניהול כתובות IP"
-$PlanFile  = Join-Path $PSScriptRoot "aviv_plan.csv"
-$FreeIpStart = 10          # הקצאה אוטומטית מתחילה מהכתובת ה-10 ברשת (x.x.x.10)
-$IsAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
-    [Security.Principal.WindowsBuiltInRole]::Administrator)
-$script:LastSeen = @{}     # ip -> host info from the last scan
-$script:LastResults = @()
+$Root        = $PSScriptRoot
+$PlanFile    = Join-Path $Root "aviv_plan.csv"
+$UiFile      = Join-Path $Root "AVIV.html"
+$FreeIpStart = 10          # automatic allocation starts at x.x.x.10
+$IsAdmin     = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
+                   [Security.Principal.WindowsBuiltInRole]::Administrator)
+$script:LastSeen = @{}
+
+# Management ports probed for the device panel: port -> service
+$MgmtPorts = [ordered]@{
+    80 = "http"; 443 = "https"; 8080 = "http"; 8443 = "https"; 8000 = "http"; 81 = "http"
+    22 = "ssh"; 23 = "telnet"; 3389 = "rdp"; 5900 = "vnc"; 554 = "rtsp"; 502 = "modbus"; 445 = "smb"
+}
 
 # ------------------------------------------------------------ Helpers ----
 
@@ -101,699 +129,543 @@ function Format-Mac([string]$m) {
     return (($h -split '(..)') | Where-Object { $_ }) -join '-'
 }
 
+function Get-MaskUInt([int]$prefix) {
+    return [uint32]([Math]::Pow(2, 32) - [Math]::Pow(2, 32 - $prefix))
+}
+
 function Get-PrefixLength([string]$text) {
-    $text = $text.Trim()
+    $text = "$text".Trim()
     if ($text -match '^\d{1,2}$' -and [int]$text -ge 1 -and [int]$text -le 32) { return [int]$text }
     if (Test-IPv4 $text) {
-        $n = ConvertTo-UInt32 $text
-        $bits = [Convert]::ToString([int64]$n, 2).PadLeft(32, '0')
+        $bits = [Convert]::ToString([int64](ConvertTo-UInt32 $text), 2).PadLeft(32, '0')
         if ($bits -match '^1+0*$') { return ($bits.TrimEnd('0')).Length }
     }
     return $null
 }
 
 function Get-SubnetHosts([string]$ip, [int]$prefix) {
-    # רשת גדולה מ-/24 נסרקת רק ב-254 הכתובות הסמוכות למחשב, כדי שהסריקה תהיה מהירה.
+    # Networks larger than /24 are scanned only in the 254 addresses around this PC, to keep it fast.
     $prefix = [Math]::Max($prefix, 24)
-    $mask = [uint32]([Math]::Pow(2, 32) - [Math]::Pow(2, 32 - $prefix))
-    $network = [uint32]((ConvertTo-UInt32 $ip) -band $mask)
+    $network = [uint32]((ConvertTo-UInt32 $ip) -band (Get-MaskUInt $prefix))
     $count = [int]([Math]::Pow(2, 32 - $prefix) - 2)
-    $list = New-Object System.Collections.Generic.List[string]
-    for ($i = 1; $i -le $count; $i++) { $list.Add((ConvertFrom-UInt32 ([uint32]($network + $i)))) }
-    return ,$list.ToArray()
-}
-
-function Wait-Task($task) {
-    while (-not $task.IsCompleted) {
-        Start-Sleep -Milliseconds 80
-        [System.Windows.Forms.Application]::DoEvents()
-    }
-    if ($task.IsFaulted) { throw $task.Exception.GetBaseException() }
-    return $task.Result
+    for ($i = 1; $i -le $count; $i++) { ConvertFrom-UInt32 ([uint32]($network + $i)) }
 }
 
 function Get-ActiveConfigs {
     try {
-        return @(Get-NetIPConfiguration -ErrorAction Stop | Where-Object {
-            $_.NetAdapter.Status -eq "Up" -and $_.IPv4Address
-        })
-    } catch { return @() }
+        Get-NetIPConfiguration -ErrorAction Stop | Where-Object { $_.NetAdapter.Status -eq "Up" -and $_.IPv4Address }
+    } catch { }
 }
 
-function Show-Msg([string]$text, [string]$icon = "Information", [string]$buttons = "OK") {
-    return [System.Windows.Forms.MessageBox]::Show($text, $AppTitle,
-        [System.Windows.Forms.MessageBoxButtons]::$buttons,
-        [System.Windows.Forms.MessageBoxIcon]::$icon,
-        [System.Windows.Forms.MessageBoxDefaultButton]::Button1,
-        [System.Windows.Forms.MessageBoxOptions]::RtlReading -bor [System.Windows.Forms.MessageBoxOptions]::RightAlign)
+function Get-Config([int]$index) {
+    $c = Get-ActiveConfigs | Where-Object { $_.InterfaceIndex -eq $index } | Select-Object -First 1
+    if (-not $c) { throw "כרטיס הרשת לא נמצא או לא מחובר. רענן את הרשימה." }
+    return $c
 }
 
-# ----------------------------------------------------------------- UI ----
-
-$form = New-Object System.Windows.Forms.Form
-$form.Text = $AppTitle
-$form.Size = New-Object System.Drawing.Size(1200, 800)
-$form.MinimumSize = New-Object System.Drawing.Size(900, 600)
-$form.StartPosition = "CenterScreen"
-$form.RightToLeft = "Yes"
-$form.RightToLeftLayout = $true
-$form.Font = New-Object System.Drawing.Font("Segoe UI", 9.5)
-
-# Toolbar
-$bar = New-Object System.Windows.Forms.FlowLayoutPanel
-$bar.Dock = "Top"
-$bar.Height = 48
-$bar.Padding = New-Object System.Windows.Forms.Padding(6, 8, 6, 4)
-$bar.WrapContents = $false
-
-$lblAdapter = New-Object System.Windows.Forms.Label
-$lblAdapter.Text = "כרטיס רשת:"
-$lblAdapter.AutoSize = $true
-$lblAdapter.Margin = New-Object System.Windows.Forms.Padding(3, 8, 3, 0)
-
-$cmbAdapter = New-Object System.Windows.Forms.ComboBox
-$cmbAdapter.DropDownStyle = "DropDownList"
-$cmbAdapter.Width = 300
-
-function New-ToolButton([string]$text, [int]$width = 120) {
-    $b = New-Object System.Windows.Forms.Button
-    $b.Text = $text
-    $b.Width = $width
-    $b.Height = 30
-    return $b
-}
-
-$btnScan    = New-ToolButton "▶  סרוק ובדוק" 150
-$btnScan.Font = New-Object System.Drawing.Font($form.Font, [System.Drawing.FontStyle]::Bold)
-$btnScan.BackColor = [System.Drawing.Color]::FromArgb(0, 120, 215)
-$btnScan.ForeColor = [System.Drawing.Color]::White
-$btnSetIp   = New-ToolButton "הגדר IP למחשב" 130
-$btnRefresh = New-ToolButton "רענן כרטיסים" 110
-$btnAdmin   = New-ToolButton "הפעל כמנהל" 110
-$btnAdmin.Visible = -not $IsAdmin
-
-$bar.Controls.AddRange(@($lblAdapter, $cmbAdapter, $btnRefresh, $btnScan, $btnSetIp, $btnAdmin))
-
-# Split: plan (top) / results (bottom)
-$split = New-Object System.Windows.Forms.SplitContainer
-$split.Dock = "Fill"
-$split.Orientation = "Horizontal"
-$split.SplitterWidth = 6
-
-function New-Grid {
-    $g = New-Object System.Windows.Forms.DataGridView
-    $g.Dock = "Fill"
-    $g.AutoSizeColumnsMode = "Fill"
-    $g.RowHeadersWidth = 30
-    $g.BackgroundColor = [System.Drawing.Color]::White
-    $g.SelectionMode = "FullRowSelect"
-    return $g
-}
-
-# --- Plan section
-$grpPlan = New-Object System.Windows.Forms.GroupBox
-$grpPlan.Text = "תוכנית כתובות (שם, סוג, MAC, IP מתוכנן) - ניתן לערוך ישירות בטבלה"
-$grpPlan.Dock = "Fill"
-
-$planBar = New-Object System.Windows.Forms.FlowLayoutPanel
-$planBar.Dock = "Bottom"
-$planBar.Height = 40
-$planBar.WrapContents = $false
-
-$btnImport  = New-ToolButton "ייבוא מאקסל / CSV" 140
-$btnSave    = New-ToolButton "שמור תוכנית" 110
-$btnAssign  = New-ToolButton "הקצה כתובות פנויות" 150
-$btnDelRow  = New-ToolButton "מחק שורות מסומנות" 150
-$planBar.Controls.AddRange(@($btnImport, $btnSave, $btnAssign, $btnDelRow))
-
-$gridPlan = New-Grid
-$gridPlan.AllowUserToAddRows = $true
-foreach ($c in @(@("Name", "שם ההתקן", 30), @("Type", "סוג", 15), @("MAC", "MAC", 20), @("IP", "IP מתוכנן", 15), @("Notes", "הערות", 20))) {
-    $i = $gridPlan.Columns.Add($c[0], $c[1])
-    $gridPlan.Columns[$i].FillWeight = $c[2]
-}
-
-$grpPlan.Controls.Add($gridPlan)
-$grpPlan.Controls.Add($planBar)
-$split.Panel1.Controls.Add($grpPlan)
-
-# --- Results section
-$grpRes = New-Object System.Windows.Forms.GroupBox
-$grpRes.Text = "תוצאות סריקה"
-$grpRes.Dock = "Fill"
-
-$resBar = New-Object System.Windows.Forms.FlowLayoutPanel
-$resBar.Dock = "Bottom"
-$resBar.Height = 40
-$resBar.WrapContents = $false
-$btnAddUnknown = New-ToolButton "הוסף התקנים לא מוכרים לתוכנית" 230
-$btnExport     = New-ToolButton "ייצוא דוח" 110
-$resBar.Controls.AddRange(@($btnAddUnknown, $btnExport))
-
-$lblSummary = New-Object System.Windows.Forms.Label
-$lblSummary.Dock = "Top"
-$lblSummary.Height = 26
-$lblSummary.Font = New-Object System.Drawing.Font($form.Font, [System.Drawing.FontStyle]::Bold)
-$lblSummary.Text = "לחץ על 'סרוק ובדוק' כדי להתחיל."
-
-$gridRes = New-Grid
-$gridRes.ReadOnly = $true
-$gridRes.AllowUserToAddRows = $false
-foreach ($c in @(@("Status", "סטטוס", 16), @("IP", "IP", 13), @("MAC", "MAC", 17), @("Name", "שם", 20), @("Rtt", "זמן תגובה", 9), @("Details", "פירוט", 35))) {
-    $i = $gridRes.Columns.Add($c[0], $c[1])
-    $gridRes.Columns[$i].FillWeight = $c[2]
-}
-
-$grpRes.Controls.Add($gridRes)
-$grpRes.Controls.Add($lblSummary)
-$grpRes.Controls.Add($resBar)
-$split.Panel2.Controls.Add($grpRes)
-
-$status = New-Object System.Windows.Forms.StatusStrip
-$statusLbl = New-Object System.Windows.Forms.ToolStripStatusLabel
-$statusLbl.Spring = $true
-$statusLbl.TextAlign = "MiddleRight"
-$adminLbl = New-Object System.Windows.Forms.ToolStripStatusLabel
-$adminLbl.Text = if ($IsAdmin) { "מצב מנהל ✔" } else { "ללא הרשאות מנהל - הגדרת IP ואיתור התנגשויות מוגבלים" }
-[void]$status.Items.Add($statusLbl)
-[void]$status.Items.Add($adminLbl)
-
-$form.Controls.Add($split)
-$form.Controls.Add($bar)
-$form.Controls.Add($status)
-
-function Set-Status([string]$text) {
-    $statusLbl.Text = $text
-    [System.Windows.Forms.Application]::DoEvents()
-}
-
-function Set-Busy([bool]$busy) {
-    foreach ($b in @($btnScan, $btnSetIp, $btnRefresh, $btnImport, $btnSave, $btnAssign, $btnDelRow, $btnAddUnknown, $btnExport)) {
-        $b.Enabled = -not $busy
-    }
-    $form.UseWaitCursor = $busy
-    [System.Windows.Forms.Application]::DoEvents()
-}
-
-# ----------------------------------------------------------- Adapters ----
-
-$script:Configs = @()
-
-function Update-Adapters {
-    $script:Configs = Get-ActiveConfigs
-    $cmbAdapter.Items.Clear()
-    foreach ($c in $script:Configs) {
+function Get-Adapters {
+    foreach ($c in Get-ActiveConfigs) {
         $ip = $c.IPv4Address | Select-Object -First 1
-        [void]$cmbAdapter.Items.Add(("{0}  -  {1}/{2}" -f $c.InterfaceAlias, $ip.IPAddress, $ip.PrefixLength))
+        $dhcp = (Get-NetIPInterface -InterfaceIndex $c.InterfaceIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue).Dhcp
+        [ordered]@{
+            index       = $c.InterfaceIndex
+            name        = $c.InterfaceAlias
+            description = [string]$c.NetAdapter.InterfaceDescription
+            mac         = [string]$c.NetAdapter.MacAddress
+            speed       = [string]$c.NetAdapter.LinkSpeed
+            ip          = $ip.IPAddress
+            prefix      = [int]$ip.PrefixLength
+            mask        = ConvertFrom-UInt32 (Get-MaskUInt $ip.PrefixLength)
+            gateway     = $(if ($c.IPv4DefaultGateway) { $c.IPv4DefaultGateway[0].NextHop } else { "" })
+            dns         = @($c.DNSServer | Where-Object AddressFamily -eq 2 | ForEach-Object { $_.ServerAddresses })
+            dhcp        = ([string]$dhcp -eq "Enabled")
+        }
     }
-    if ($cmbAdapter.Items.Count -gt 0) { $cmbAdapter.SelectedIndex = 0 }
-    else { Set-Status "לא נמצא כרטיס רשת מחובר עם כתובת IPv4." }
 }
 
-function Get-SelectedConfig {
-    if ($cmbAdapter.SelectedIndex -lt 0) { return $null }
-    return $script:Configs[$cmbAdapter.SelectedIndex]
+function New-Owner {
+    # Invisible top-most owner, so file dialogs open in front of the app window.
+    $f = New-Object System.Windows.Forms.Form
+    $f.TopMost = $true; $f.ShowInTaskbar = $false; $f.Opacity = 0
+    $f.StartPosition = "CenterScreen"; $f.Size = New-Object System.Drawing.Size(1, 1)
+    $f.Show(); $f.Activate()
+    return $f
 }
 
 # --------------------------------------------------------------- Plan ----
 
-function Get-PlanRows {
-    $rows = @()
-    foreach ($r in $gridPlan.Rows) {
-        if ($r.IsNewRow) { continue }
-        $v = { param($n) $x = $r.Cells[$n].Value; if ($null -eq $x) { "" } else { ([string]$x).Trim() } }
-        $o = [pscustomobject]@{
-            Row = $r; Name = (& $v "Name"); Type = (& $v "Type"); MAC = (& $v "MAC"); IP = (& $v "IP"); Notes = (& $v "Notes")
-        }
-        if ($o.Name -or $o.MAC -or $o.IP) { $rows += $o }
-    }
-    return $rows
+function ConvertTo-PlanRow($v) {
+    [ordered]@{ name = "$($v[0])".Trim(); type = "$($v[1])".Trim(); mac = "$($v[2])".Trim(); ip = "$($v[3])".Trim(); notes = "$($v[4])".Trim() }
 }
 
-function Add-PlanRow([string]$name, [string]$type, [string]$mac, [string]$ip, [string]$notes) {
-    [void]$gridPlan.Rows.Add($name, $type, $mac, $ip, $notes)
+function Read-PlanCsv([string]$path) {
+    # Columns by position: name, type, MAC, IP, notes. The first row is headers.
+    foreach ($o in (Import-Csv -LiteralPath $path -Encoding UTF8)) {
+        $v = @($o.PSObject.Properties | ForEach-Object { [string]$_.Value })
+        while ($v.Count -lt 5) { $v += "" }
+        if (($v -join "").Trim()) { ConvertTo-PlanRow $v }
+    }
 }
 
-function Import-Plan([string]$path) {
-    $records = @()
-    if ($path -match '\.xlsx?$|\.xlsm$') {
-        $excel = $null; $wb = $null
-        try {
-            $excel = New-Object -ComObject Excel.Application
-            $excel.Visible = $false; $excel.DisplayAlerts = $false
-            $wb = $excel.Workbooks.Open($path, 0, $true)
-            $ws = $wb.Worksheets.Item(1)
-            $n = $ws.UsedRange.Rows.Count
-            for ($r = 2; $r -le $n; $r++) {
-                $vals = 1..5 | ForEach-Object { [string]$ws.Cells.Item($r, $_).Value2 }
-                $records += ,$vals
-            }
-        } catch {
-            Show-Msg "לא ניתן לפתוח את קובץ האקסל (האם Excel מותקן?).`r`nאפשר לשמור אותו כ-CSV ולייבא.`r`n`r`n$($_.Exception.Message)" "Warning" | Out-Null
-            return
-        } finally {
-            if ($wb) { $wb.Close($false); [void][Runtime.InteropServices.Marshal]::ReleaseComObject($wb) }
-            if ($excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::ReleaseComObject($excel) }
+function Read-PlanExcel([string]$path) {
+    $excel = $null; $wb = $null
+    try {
+        $excel = New-Object -ComObject Excel.Application
+        $excel.Visible = $false; $excel.DisplayAlerts = $false
+        $wb = $excel.Workbooks.Open($path, 0, $true)
+        $ws = $wb.Worksheets.Item(1)
+        $n = $ws.UsedRange.Rows.Count
+        for ($r = 2; $r -le $n; $r++) {
+            $v = 1..5 | ForEach-Object { [string]$ws.Cells.Item($r, $_).Value2 }
+            if (($v -join "").Trim()) { ConvertTo-PlanRow $v }
         }
-    } else {
-        # עמודות לפי הסדר: שם, סוג, MAC, IP, הערות. השורה הראשונה היא כותרות.
-        foreach ($o in (Import-Csv -LiteralPath $path -Encoding UTF8)) {
-            $vals = @($o.PSObject.Properties | ForEach-Object { [string]$_.Value })
-            while ($vals.Count -lt 5) { $vals += "" }
-            $records += ,$vals
-        }
+    } finally {
+        if ($wb) { $wb.Close($false); [void][Runtime.InteropServices.Marshal]::ReleaseComObject($wb) }
+        if ($excel) { $excel.Quit(); [void][Runtime.InteropServices.Marshal]::ReleaseComObject($excel) }
     }
-    $gridPlan.Rows.Clear()
-    foreach ($v in $records) {
-        if (($v -join "").Trim()) { Add-PlanRow $v[0] $v[1] $v[2] $v[3] $v[4] }
-    }
-    Set-Status ("יובאו {0} התקנים מ-{1}" -f $gridPlan.Rows.Count, (Split-Path $path -Leaf))
 }
 
-function Save-Plan([string]$path = $PlanFile) {
-    $gridPlan.EndEdit() | Out-Null
-    Get-PlanRows | Select-Object Name, Type, MAC, IP, Notes |
-        Export-Csv -LiteralPath $path -NoTypeInformation -Encoding UTF8
-    Set-Status "התוכנית נשמרה: $path"
+function Write-Csv([string]$path, $rows) {
+    $sb = New-Object System.Text.StringBuilder
+    foreach ($r in $rows) {
+        $cells = foreach ($c in $r) { '"' + ("$c" -replace '"', '""') + '"' }
+        [void]$sb.Append(($cells -join ",") + "`r`n")
+    }
+    [IO.File]::WriteAllText($path, $sb.ToString(), (New-Object System.Text.UTF8Encoding($true)))
+}
+
+function Save-Plan($plan) {
+    $rows = @(, @("Name", "Type", "MAC", "IP", "Notes"))
+    foreach ($p in @($plan)) {
+        if ("$($p.name)$($p.mac)$($p.ip)$($p.notes)".Trim()) { $rows += , @($p.name, $p.type, $p.mac, $p.ip, $p.notes) }
+    }
+    Write-Csv $PlanFile $rows
 }
 
 # --------------------------------------------------------------- Scan ----
 
-$StatusInfo = @{
-    Conflict = @{ Text = "התנגשות IP";          Color = [System.Drawing.Color]::FromArgb(255, 110, 110); Order = 0 }
-    Taken    = @{ Text = "IP תפוס ע""י אחר";     Color = [System.Drawing.Color]::FromArgb(255, 150, 130); Order = 1 }
-    PlanErr  = @{ Text = "שגיאה בתוכנית";       Color = [System.Drawing.Color]::Plum;                    Order = 2 }
-    WrongIp  = @{ Text = "כתובת שגויה";          Color = [System.Drawing.Color]::FromArgb(255, 205, 140); Order = 3 }
-    Offline  = @{ Text = "לא עונה";              Color = [System.Drawing.Color]::FromArgb(250, 200, 200); Order = 4 }
-    Unknown  = @{ Text = "לא בתוכנית";           Color = [System.Drawing.Color]::FromArgb(255, 245, 170); Order = 5 }
-    OK       = @{ Text = "תקין";                 Color = [System.Drawing.Color]::FromArgb(190, 240, 190); Order = 6 }
-    Self     = @{ Text = "המחשב הזה";            Color = [System.Drawing.Color]::FromArgb(190, 220, 255); Order = 7 }
-    Gateway  = @{ Text = "Gateway (נתב)";        Color = [System.Drawing.Color]::FromArgb(200, 240, 250); Order = 8 }
+$KindOrder = @{ conflict = 0; taken = 1; planErr = 2; wrongIp = 3; offline = 4; unknown = 5; ok = 6; self = 7; gateway = 8 }
+
+function New-Result([string]$kind, [string]$ip, [string]$name, $macs, $rtt) {
+    [ordered]@{ kind = $kind; ip = $ip; name = $name; type = ""; macs = @($macs | Where-Object { $_ }); rtt = $rtt
+                foundAt = @(); takenBy = ""; errors = @(); flags = @(); planIndex = -1 }
 }
 
-function New-Result([string]$kind, [string]$ip, [string]$mac, [string]$name, $rtt, [string]$details) {
-    $rttText = if ($null -ne $rtt) { "$rtt ms" } else { "" }
-    return [pscustomobject]@{ Kind = $kind; IP = $ip; MAC = $mac; Name = $name; Rtt = $rttText; Details = $details }
-}
-
-function Invoke-Scan {
-    $cfg = Get-SelectedConfig
-    if (-not $cfg) { Show-Msg "בחר כרטיס רשת מחובר." "Warning" | Out-Null; return }
-    $gridPlan.EndEdit() | Out-Null
-
+function Invoke-Scan([int]$adapterIndex, $planIn) {
+    $cfg = Get-Config $adapterIndex
     $own = $cfg.IPv4Address | Select-Object -First 1
     $ownIp = $own.IPAddress
-    $gwIp = if ($cfg.IPv4DefaultGateway) { $cfg.IPv4DefaultGateway[0].NextHop } else { $null }
-    $plan = @(Get-PlanRows)
-    $results = New-Object System.Collections.Generic.List[object]
+    $gwIp = if ($cfg.IPv4DefaultGateway) { $cfg.IPv4DefaultGateway[0].NextHop } else { "" }
 
-    # ---- בדיקות תקינות התוכנית
-    $badRows = @{}
-    $byIp = @{}; $byMac = @{}
-    foreach ($p in $plan) {
-        $errs = @()
-        if ($p.IP -and -not (Test-IPv4 $p.IP)) { $errs += "IP לא תקין" }
-        $m = Format-Mac $p.MAC
-        if ($null -eq $m) { $errs += "MAC לא תקין" } else { $p.MAC = $m }
-        if (-not $p.IP -and -not $p.MAC) { $errs += "חסר IP ו-MAC" }
-        if ($p.IP -and $p.IP -eq $ownIp) { $errs += "זו הכתובת של המחשב הזה" }
-        if ($errs) { $badRows[$p.Row.Index] = $errs -join ", " }
-        if ($p.IP -and (Test-IPv4 $p.IP)) { if (-not $byIp[$p.IP]) { $byIp[$p.IP] = @() }; $byIp[$p.IP] += $p }
-        if ($p.MAC) { if (-not $byMac[$p.MAC]) { $byMac[$p.MAC] = @() }; $byMac[$p.MAC] += $p }
+    # ---- plan validation
+    $plan = @()
+    $i = -1
+    foreach ($p in @($planIn)) {
+        $i++
+        $o = [pscustomobject]@{ i = $i; name = "$($p.name)".Trim(); type = "$($p.type)".Trim(); ip = "$($p.ip)".Trim()
+                                mac = ""; errors = (New-Object System.Collections.ArrayList) }
+        $macRaw = "$($p.mac)".Trim()
+        if (-not ($o.name -or $o.ip -or $macRaw)) { continue }
+        $m = Format-Mac $macRaw
+        if ($null -eq $m) { [void]$o.errors.Add("badMac") } else { $o.mac = $m }
+        if ($o.ip -and -not (Test-IPv4 $o.ip)) { [void]$o.errors.Add("badIp") }
+        if (-not $o.ip -and -not $o.mac) { [void]$o.errors.Add("missing") }
+        if ($o.ip -and $o.ip -eq $ownIp) { [void]$o.errors.Add("selfIp") }
+        $plan += $o
     }
-    foreach ($k in $byIp.Keys) { if ($byIp[$k].Count -gt 1) { foreach ($p in $byIp[$k]) { $badRows[$p.Row.Index] = (@($badRows[$p.Row.Index], "אותו IP מופיע $($byIp[$k].Count) פעמים בתוכנית") | Where-Object { $_ }) -join ", " } } }
-    foreach ($k in $byMac.Keys) { if ($byMac[$k].Count -gt 1) { foreach ($p in $byMac[$k]) { $badRows[$p.Row.Index] = (@($badRows[$p.Row.Index], "אותו MAC מופיע $($byMac[$k].Count) פעמים בתוכנית") | Where-Object { $_ }) -join ", " } } }
+    foreach ($g in ($plan | Where-Object { $_.ip -and (Test-IPv4 $_.ip) } | Group-Object ip | Where-Object Count -gt 1)) {
+        foreach ($p in $g.Group) { [void]$p.errors.Add("dupIp") }
+    }
+    foreach ($g in ($plan | Where-Object { $_.mac } | Group-Object mac | Where-Object Count -gt 1)) {
+        foreach ($p in $g.Group) { [void]$p.errors.Add("dupMac") }
+    }
 
-    # ---- רשימת כתובות לסריקה: כל הרשת המקומית + כתובות מהתוכנית
-    $local = Get-SubnetHosts $ownIp $own.PrefixLength
-    $localSet = New-Object 'System.Collections.Generic.HashSet[string]' (,[string[]]$local)
+    # ---- targets: the whole local subnet + plan addresses
+    $local = @(Get-SubnetHosts $ownIp $own.PrefixLength)
+    $localSet = New-Object 'System.Collections.Generic.HashSet[string]' (, [string[]]$local)
     $targets = New-Object System.Collections.Generic.List[string]
     $targets.AddRange([string[]]$local)
-    foreach ($ip in $byIp.Keys) { if (-not $localSet.Contains($ip)) { $targets.Add($ip) } }
+    foreach ($p in $plan) { if ($p.ip -and (Test-IPv4 $p.ip) -and -not $localSet.Contains($p.ip) -and -not $targets.Contains($p.ip)) { $targets.Add($p.ip) } }
     $arpFlags = [bool[]]@($targets | ForEach-Object { $localSet.Contains($_) })
 
-    Set-Status ("סורק {0} כתובות... (בערך 15-30 שניות)" -f $targets.Count)
-    $first = Wait-Task ([AvivNet]::ScanAsync($targets.ToArray(), $arpFlags, 800))
-
     $seen = @{}
-    foreach ($h in $first) {
+    foreach ($h in [AvivNet]::Scan($targets.ToArray(), $arpFlags, 800)) {
         if ($h.Alive -or $h.Mac) {
             $set = New-Object 'System.Collections.Generic.HashSet[string]'
             if ($h.Mac) { [void]$set.Add($h.Mac) }
-            $seen[$h.Ip] = @{ Alive = $h.Alive; Rtt = $(if ($h.Alive) { $h.Rtt } else { $null }); Macs = $set }
+            $seen[$h.Ip] = @{ Alive = $h.Alive; Rtt = $(if ($h.Alive) { [int]$h.Rtt } else { $null }); Macs = $set }
         }
     }
 
-    # ---- סבבים נוספים לאיתור התנגשויות: אם שני התקנים עונים לאותו IP, ה-MAC שמתקבל מתחלף בין סבבים.
+    # ---- extra ARP rounds: when two devices answer the same IP, the MAC changes between rounds
     $arpTargets = [string[]]@($seen.Keys | Where-Object { $_ -ne $ownIp -and $localSet.Contains($_) })
     if ($arpTargets.Count -gt 0) {
+        $all = [bool[]]@($arpTargets | ForEach-Object { $true })
         for ($round = 2; $round -le 3; $round++) {
-            Set-Status "בודק התנגשויות (סבב $round מתוך 3)..."
             if ($IsAdmin) {
                 Remove-NetNeighbor -InterfaceIndex $cfg.InterfaceIndex -AddressFamily IPv4 -State Reachable, Stale, Delay, Probe `
                     -Confirm:$false -ErrorAction SilentlyContinue
             }
-            $again = Wait-Task ([AvivNet]::ScanAsync($arpTargets, [bool[]]@($arpTargets | ForEach-Object { $true }), 400))
-            foreach ($h in $again) {
+            foreach ($h in [AvivNet]::Scan($arpTargets, $all, 400)) {
                 if ($h.Mac) { [void]$seen[$h.Ip].Macs.Add($h.Mac) }
-                if ($h.Alive -and -not $seen[$h.Ip].Alive) { $seen[$h.Ip].Alive = $true; $seen[$h.Ip].Rtt = $h.Rtt }
+                if ($h.Alive -and -not $seen[$h.Ip].Alive) { $seen[$h.Ip].Alive = $true; $seen[$h.Ip].Rtt = [int]$h.Rtt }
             }
         }
     }
 
-    # Windows מסמן כתובת כפולה של המחשב עצמו
-    $dupSelf = Get-NetIPAddress -InterfaceIndex $cfg.InterfaceIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue |
-        Where-Object AddressState -eq "Duplicate"
+    $dupSelf = @(Get-NetIPAddress -InterfaceIndex $cfg.InterfaceIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+        Where-Object AddressState -eq "Duplicate").Count -gt 0
 
-    $macAt = @{}   # mac -> list of IPs where it was seen
+    $macAt = @{}
     foreach ($ip in $seen.Keys) { foreach ($m in $seen[$ip].Macs) { if (-not $macAt[$m]) { $macAt[$m] = @() }; $macAt[$m] += $ip } }
 
-    # ---- ניתוח שורות התוכנית
+    # ---- plan rows
+    $results = New-Object System.Collections.Generic.List[object]
     $explained = New-Object 'System.Collections.Generic.HashSet[string]'
     foreach ($p in $plan) {
-        $s = if ($p.IP) { $seen[$p.IP] } else { $null }
+        $s = if ($p.ip) { $seen[$p.ip] } else { $null }
         $macs = if ($s) { @($s.Macs) } else { @() }
         $rtt = if ($s) { $s.Rtt } else { $null }
-        $macShown = if ($macs) { $macs -join " / " } else { $p.MAC }
-        if ($p.IP) { [void]$explained.Add($p.IP) }
+        if ($p.ip) { [void]$explained.Add($p.ip) }
 
-        if ($badRows.ContainsKey($p.Row.Index)) {
-            $results.Add((New-Result "PlanErr" $p.IP $p.MAC $p.Name $rtt $badRows[$p.Row.Index])); continue
-        }
-        if ($macs.Count -gt 1) {
-            $results.Add((New-Result "Conflict" $p.IP $macShown $p.Name $rtt "כמה התקנים עונים לאותה כתובת (MAC שונים). יש לנתק אחד מהם ולשנות לו IP.")); continue
-        }
-        if ($p.MAC) {
-            $where = @($macAt[$p.MAC] | Where-Object { $_ -ne $p.IP })
+        $r = New-Result "ok" $p.ip $p.name $(if ($macs) { $macs } else { @($p.mac) }) $rtt
+        $r.type = $p.type
+        $r.planIndex = $p.i
+        if ($s -and -not $s.Alive) { $r.flags += "noPing" }
+
+        if ($p.errors.Count) {
+            $r.kind = "planErr"; $r.errors = @($p.errors | Select-Object -Unique)
+        } elseif ($macs.Count -gt 1) {
+            $r.kind = "conflict"
+        } elseif ($p.mac) {
+            $where = @($macAt[$p.mac] | Where-Object { $_ -and $_ -ne $p.ip })
             foreach ($w in $where) { [void]$explained.Add($w) }
-            if ($macs.Count -eq 1 -and $macs[0] -eq $p.MAC) {
-                $results.Add((New-Result "OK" $p.IP $p.MAC $p.Name $rtt $(if ($s.Alive) { "" } else { "עונה ל-ARP אבל חוסם פינג" })))
+            $r.foundAt = $where
+            if ($macs.Count -eq 1 -and $macs[0] -eq $p.mac) {
+                $r.kind = "ok"
             } elseif ($macs.Count -eq 1) {
-                $extra = if ($where) { " ההתקן עצמו נמצא בכתובת $($where -join ', ')." } else { " ההתקן עצמו לא נמצא ברשת." }
-                $results.Add((New-Result "Taken" $p.IP $macShown $p.Name $rtt ("הכתובת תפוסה ע""י התקן אחר (MAC $($macs[0]))." + $extra)))
+                $r.kind = "taken"; $r.takenBy = $macs[0]
             } elseif ($where) {
-                $results.Add((New-Result "WrongIp" $p.IP $p.MAC $p.Name $null ("ההתקן נמצא בכתובת $($where -join ', ') במקום $($p.IP).")))
+                $r.kind = "wrongIp"; $r.macs = @($p.mac)
             } elseif ($s -and $s.Alive) {
-                $results.Add((New-Result "OK" $p.IP $p.MAC $p.Name $rtt "עונה לפינג (מחוץ לרשת המקומית - MAC לא נבדק)"))
-            } elseif ($p.IP) {
-                $results.Add((New-Result "Offline" $p.IP $p.MAC $p.Name $null "לא עונה. בדוק חשמל, כבל, ושהכתובת הוגדרה בהתקן."))
+                $r.kind = "ok"; $r.flags += "remote"
             } else {
-                $results.Add((New-Result "Offline" "" $p.MAC $p.Name $null "ה-MAC לא נמצא ברשת, ואין IP מתוכנן."))
+                $r.kind = "offline"
             }
         } else {
             if ($s) {
-                $d = if ($macs) { "תקין. מומלץ להוסיף לתוכנית את ה-MAC $($macs[0]) כדי לזהות התנגשויות." } else { "עונה לפינג." }
-                $results.Add((New-Result "OK" $p.IP $macShown $p.Name $rtt $d))
+                $r.kind = "ok"
+                if ($macs) { $r.flags += "suggestMac" } else { $r.flags += "remote" }
             } else {
-                $results.Add((New-Result "Offline" $p.IP "" $p.Name $null "לא עונה. בדוק חשמל, כבל, ושהכתובת הוגדרה בהתקן."))
+                $r.kind = "offline"
             }
         }
+        $results.Add($r)
     }
 
-    # ---- התקנים שנמצאו ולא מופיעים בתוכנית
+    # ---- devices found that are not in the plan
     foreach ($ip in $seen.Keys) {
         if ($explained.Contains($ip)) { continue }
         $s = $seen[$ip]
         $macs = @($s.Macs)
-        $macShown = $macs -join " / "
+        $r = New-Result "unknown" $ip "" $macs $s.Rtt
+        if (-not $s.Alive) { $r.flags += "noPing" }
         if ($ip -eq $ownIp) {
-            $d = if ($dupSelf) { "Windows מדווח שהכתובת של המחשב הזה כפולה ברשת!" } else { $cfg.InterfaceAlias }
-            $results.Add((New-Result $(if ($dupSelf) { "Conflict" } else { "Self" }) $ip $macShown $env:COMPUTERNAME $null $d))
+            $r.name = $env:COMPUTERNAME; $r.rtt = $null; $r.flags = @()
+            $r.kind = if ($dupSelf) { "conflict" } else { "self" }
+            if ($dupSelf) { $r.flags += "selfDup" }
         } elseif ($macs.Count -gt 1) {
-            $results.Add((New-Result "Conflict" $ip $macShown "" $s.Rtt "כמה התקנים עונים לאותה כתובת (MAC שונים)."))
+            $r.kind = "conflict"
         } elseif ($ip -eq $gwIp) {
-            $results.Add((New-Result "Gateway" $ip $macShown "" $s.Rtt ""))
-        } else {
-            $d = if ($s.Alive) { "" } else { "עונה ל-ARP אבל חוסם פינג" }
-            $results.Add((New-Result "Unknown" $ip $macShown "" $s.Rtt $d))
+            $r.kind = "gateway"
         }
+        $results.Add($r)
     }
-    if ($dupSelf -and -not ($results | Where-Object { $_.IP -eq $ownIp })) {
-        $results.Add((New-Result "Conflict" $ownIp "" $env:COMPUTERNAME $null "Windows מדווח שהכתובת של המחשב הזה כפולה ברשת!"))
+    if ($dupSelf -and -not ($results | Where-Object { $_.ip -eq $ownIp })) {
+        $r = New-Result "conflict" $ownIp $env:COMPUTERNAME @() $null
+        $r.flags += "selfDup"
+        $results.Add($r)
     }
 
     $script:LastSeen = $seen
-    $script:LastResults = @($results | Sort-Object @{ e = { $StatusInfo[$_.Kind].Order } }, @{ e = { if (Test-IPv4 $_.IP) { ConvertTo-UInt32 $_.IP } else { [uint32]::MaxValue } } })
-    Show-Results
-    Set-Status ("הסריקה הסתיימה {0:HH:mm:ss}. נסרקו {1} כתובות, נמצאו {2} התקנים פעילים." -f (Get-Date), $targets.Count, $seen.Count)
+    $sorted = $results | Sort-Object @{ e = { $KindOrder[$_.kind] } }, @{ e = { if (Test-IPv4 $_.ip) { ConvertTo-UInt32 $_.ip } else { [uint32]::MaxValue } } }
+    return [ordered]@{
+        results = @($sorted)
+        scanned = $targets.Count
+        alive   = $seen.Count
+        at      = (Get-Date).ToString("HH:mm:ss")
+        subnet  = "{0}/{1}" -f (ConvertFrom-UInt32 ([uint32]((ConvertTo-UInt32 $ownIp) -band (Get-MaskUInt ([Math]::Max($own.PrefixLength, 24)))))), [Math]::Max($own.PrefixLength, 24)
+    }
 }
 
-function Show-Results {
-    $gridRes.Rows.Clear()
-    $counts = @{}
-    foreach ($r in $script:LastResults) {
-        $info = $StatusInfo[$r.Kind]
-        $i = $gridRes.Rows.Add($info.Text, $r.IP, $r.MAC, $r.Name, $r.Rtt, $r.Details)
-        $gridRes.Rows[$i].DefaultCellStyle.BackColor = $info.Color
-        $counts[$r.Kind] = 1 + [int]$counts[$r.Kind]
-    }
-    $parts = foreach ($k in @("Conflict", "Taken", "PlanErr", "WrongIp", "Offline", "Unknown", "OK")) {
-        if ($counts[$k]) { "{0}: {1}" -f $StatusInfo[$k].Text, $counts[$k] }
-    }
-    $problems = 0
-    foreach ($k in @("Conflict", "Taken", "PlanErr", "WrongIp", "Offline")) { $problems += [int]$counts[$k] }
-    $lblSummary.Text = if ($problems -eq 0) { "✔ אין בעיות.   " + ($parts -join "   |   ") } else { "⚠ $problems בעיות.   " + ($parts -join "   |   ") }
-    $lblSummary.ForeColor = if ($problems -eq 0) { [System.Drawing.Color]::DarkGreen } else { [System.Drawing.Color]::DarkRed }
-}
+# ---------------------------------------------------- Free IP assign ----
 
-# -------------------------------------------------- Free IP allocation ----
-
-function Invoke-AssignFree {
-    $cfg = Get-SelectedConfig
-    if (-not $cfg) { Show-Msg "בחר כרטיס רשת מחובר." "Warning" | Out-Null; return }
-    if ($script:LastSeen.Count -eq 0) {
-        if ((Show-Msg "עדיין לא בוצעה סריקה, ולכן אי אפשר לדעת אילו כתובות תפוסות בפועל.`r`nלסרוק עכשיו?" "Question" "YesNo") -eq "Yes") {
-            Invoke-Scan
-        }
-    }
+function Invoke-Assign([int]$adapterIndex, $planIn) {
+    $cfg = Get-Config $adapterIndex
     $own = $cfg.IPv4Address | Select-Object -First 1
     $used = New-Object 'System.Collections.Generic.HashSet[string]'
     [void]$used.Add($own.IPAddress)
     if ($cfg.IPv4DefaultGateway) { [void]$used.Add($cfg.IPv4DefaultGateway[0].NextHop) }
     foreach ($ip in $script:LastSeen.Keys) { [void]$used.Add($ip) }
-    $plan = @(Get-PlanRows)
-    foreach ($p in $plan) { if ($p.IP) { [void]$used.Add($p.IP) } }
+    $plan = @($planIn)
+    foreach ($p in $plan) { if ("$($p.ip)".Trim()) { [void]$used.Add("$($p.ip)".Trim()) } }
 
     $free = @(Get-SubnetHosts $own.IPAddress $own.PrefixLength | Select-Object -Skip ($FreeIpStart - 1) | Where-Object { -not $used.Contains($_) })
-    $n = 0
+    $n = 0; $short = $false
     foreach ($p in $plan) {
-        if ($p.IP) { continue }
-        if ($n -ge $free.Count) { Show-Msg "אין מספיק כתובות פנויות ברשת." "Warning" | Out-Null; break }
-        $p.Row.Cells["IP"].Value = $free[$n]
-        $n++
+        if ("$($p.ip)".Trim()) { continue }
+        if (-not "$($p.name)$($p.mac)".Trim()) { continue }
+        if ($n -ge $free.Count) { $short = $true; break }
+        $p.ip = $free[$n]; $n++
     }
-    Set-Status $(if ($n) { "הוקצו $n כתובות פנויות. אל תשכח לשמור את התוכנית." } else { "אין שורות בלי IP בתוכנית." })
+    return [ordered]@{ plan = $plan; assigned = $n; short = $short; scanned = ($script:LastSeen.Count -gt 0) }
 }
 
-# ---------------------------------------------------- Set this PC IP ----
+# ------------------------------------------------------------- Set IP ----
 
-function Show-SetIpDialog {
-    $cfg = Get-SelectedConfig
-    if (-not $cfg) { Show-Msg "בחר כרטיס רשת מחובר." "Warning" | Out-Null; return }
-    if (-not $IsAdmin) {
-        if ((Show-Msg "שינוי כתובת IP דורש הרשאות מנהל.`r`nלהפעיל מחדש את AVIV כמנהל?" "Question" "YesNo") -eq "Yes") { Restart-AsAdmin }
-        return
-    }
+function Invoke-SetIp($b) {
+    if (-not $IsAdmin) { return @{ ok = $false; error = "notAdmin" } }
+    $cfg = Get-Config ([int]$b.adapter)
     $own = $cfg.IPv4Address | Select-Object -First 1
-    $iface = Get-NetIPInterface -InterfaceIndex $cfg.InterfaceIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue
-    $dns = @($cfg.DNSServer | Where-Object AddressFamily -eq 2 | ForEach-Object { $_.ServerAddresses })
+    $idx = $cfg.InterfaceIndex
 
-    $dlg = New-Object System.Windows.Forms.Form
-    $dlg.Text = "הגדרת IP - $($cfg.InterfaceAlias)"
-    $dlg.Size = New-Object System.Drawing.Size(420, 380)
-    $dlg.StartPosition = "CenterParent"
-    $dlg.FormBorderStyle = "FixedDialog"
-    $dlg.MaximizeBox = $false; $dlg.MinimizeBox = $false
-    $dlg.RightToLeft = "Yes"; $dlg.RightToLeftLayout = $true
-    $dlg.Font = $form.Font
-
-    $rbDhcp = New-Object System.Windows.Forms.RadioButton
-    $rbDhcp.Text = "קבל כתובת אוטומטית (DHCP)"
-    $rbDhcp.Location = New-Object System.Drawing.Point(20, 15); $rbDhcp.AutoSize = $true
-    $rbStatic = New-Object System.Windows.Forms.RadioButton
-    $rbStatic.Text = "כתובת קבועה (סטטית)"
-    $rbStatic.Location = New-Object System.Drawing.Point(20, 42); $rbStatic.AutoSize = $true
-    $dlg.Controls.AddRange(@($rbDhcp, $rbStatic))
-
-    $fields = @{}
-    $y = 80
-    foreach ($f in @(@("IP", "כתובת IP:", $own.IPAddress),
-                     @("Mask", "מסכת רשת:", (ConvertFrom-UInt32 ([uint32]([Math]::Pow(2, 32) - [Math]::Pow(2, 32 - $own.PrefixLength))))),
-                     @("Gw", "Gateway:", $(if ($cfg.IPv4DefaultGateway) { $cfg.IPv4DefaultGateway[0].NextHop } else { "" })),
-                     @("Dns1", "DNS ראשי:", $(if ($dns.Count -gt 0) { $dns[0] } else { "" })),
-                     @("Dns2", "DNS משני:", $(if ($dns.Count -gt 1) { $dns[1] } else { "" })))) {
-        $l = New-Object System.Windows.Forms.Label
-        $l.Text = $f[1]; $l.Location = New-Object System.Drawing.Point(20, ($y + 3)); $l.Width = 100
-        $t = New-Object System.Windows.Forms.TextBox
-        $t.Location = New-Object System.Drawing.Point(130, $y); $t.Width = 240; $t.Text = $f[2]
-        $t.RightToLeft = "No"
-        $dlg.Controls.AddRange(@($l, $t))
-        $fields[$f[0]] = $t
-        $y += 34
+    if (-not $b.dhcp) {
+        $ip = "$($b.ip)".Trim(); $gw = "$($b.gateway)".Trim()
+        $prefix = Get-PrefixLength $b.mask
+        $dns = @(@("$($b.dns1)".Trim(), "$($b.dns2)".Trim()) | Where-Object { $_ })
+        if (-not (Test-IPv4 $ip)) { return @{ ok = $false; error = "badIp" } }
+        if ($null -eq $prefix) { return @{ ok = $false; error = "badMask" } }
+        if ($gw -and -not (Test-IPv4 $gw)) { return @{ ok = $false; error = "badGw" } }
+        foreach ($d in $dns) { if (-not (Test-IPv4 $d)) { return @{ ok = $false; error = "badDns"; detail = $d } } }
+        $mask = Get-MaskUInt $prefix
+        if ($gw -and (((ConvertTo-UInt32 $ip) -band $mask) -ne ((ConvertTo-UInt32 $gw) -band $mask))) { return @{ ok = $false; error = "gwSubnet" } }
+        if ($b.checkFree -and $ip -ne $own.IPAddress) {
+            $h = [AvivNet]::Scan([string[]]@($ip), [bool[]]@($true), 1000)[0]
+            if ($h.Alive -or $h.Mac) { return @{ ok = $false; error = "taken"; detail = "$($h.Mac)" } }
+        }
     }
 
-    $chkFree = New-Object System.Windows.Forms.CheckBox
-    $chkFree.Text = "בדוק שהכתובת פנויה לפני השינוי"
-    $chkFree.Checked = $true; $chkFree.AutoSize = $true
-    $chkFree.Location = New-Object System.Drawing.Point(20, ($y + 4))
-    $dlg.Controls.Add($chkFree)
-
-    $btnOk = New-Object System.Windows.Forms.Button
-    $btnOk.Text = "החל"; $btnOk.Size = New-Object System.Drawing.Size(100, 32)
-    $btnOk.Location = New-Object System.Drawing.Point(20, ($y + 40))
-    $btnCancel = New-Object System.Windows.Forms.Button
-    $btnCancel.Text = "ביטול"; $btnCancel.Size = New-Object System.Drawing.Size(100, 32)
-    $btnCancel.Location = New-Object System.Drawing.Point(130, ($y + 40))
-    $btnCancel.DialogResult = "Cancel"
-    $dlg.Controls.AddRange(@($btnOk, $btnCancel))
-    $dlg.CancelButton = $btnCancel
-
-    $toggle = { foreach ($t in $fields.Values) { $t.Enabled = $rbStatic.Checked } }
-    $rbStatic.Add_CheckedChanged($toggle)
-    if ($iface -and $iface.Dhcp -eq "Enabled") { $rbDhcp.Checked = $true } else { $rbStatic.Checked = $true }
-    & $toggle
-
-    $btnOk.Add_Click({
-        if ($rbStatic.Checked) {
-            $ip = $fields.IP.Text.Trim(); $gw = $fields.Gw.Text.Trim()
-            $prefix = Get-PrefixLength $fields.Mask.Text
-            $dnsList = @($fields.Dns1.Text.Trim(), $fields.Dns2.Text.Trim()) | Where-Object { $_ }
-            if (-not (Test-IPv4 $ip)) { Show-Msg "כתובת IP לא תקינה." "Warning" | Out-Null; return }
-            if ($null -eq $prefix) { Show-Msg "מסכת רשת לא תקינה (למשל 255.255.255.0 או 24)." "Warning" | Out-Null; return }
-            if ($gw -and -not (Test-IPv4 $gw)) { Show-Msg "Gateway לא תקין." "Warning" | Out-Null; return }
-            foreach ($d in $dnsList) { if (-not (Test-IPv4 $d)) { Show-Msg "DNS לא תקין: $d" "Warning" | Out-Null; return } }
-            if ($gw) {
-                $mask = [uint32]([Math]::Pow(2, 32) - [Math]::Pow(2, 32 - $prefix))
-                if (((ConvertTo-UInt32 $ip) -band $mask) -ne ((ConvertTo-UInt32 $gw) -band $mask)) {
-                    Show-Msg "ה-Gateway לא נמצא באותה רשת כמו כתובת ה-IP." "Warning" | Out-Null; return
-                }
-            }
-            if ($chkFree.Checked -and $ip -ne $own.IPAddress) {
-                Set-Status "בודק שהכתובת $ip פנויה..."
-                $h = Wait-Task ([AvivNet]::ScanAsync([string[]]@($ip), [bool[]]@($true), 1000))
-                if ($h[0].Alive -or $h[0].Mac) {
-                    $who = if ($h[0].Mac) { " (MAC $($h[0].Mac))" } else { "" }
-                    Show-Msg "הכתובת $ip כבר תפוסה ע""י התקן אחר$who.`r`nבחר כתובת אחרת." "Warning" | Out-Null
-                    Set-Status "הכתובת $ip תפוסה."
-                    return
-                }
-            }
-        }
-        $dlg.Tag = @{ Dhcp = $rbDhcp.Checked; IP = $fields.IP.Text.Trim(); Prefix = (Get-PrefixLength $fields.Mask.Text)
-                      Gw = $fields.Gw.Text.Trim(); Dns = @(@($fields.Dns1.Text.Trim(), $fields.Dns2.Text.Trim()) | Where-Object { $_ }) }
-        $dlg.DialogResult = "OK"
-        $dlg.Close()
-    })
-
-    if ($dlg.ShowDialog($form) -ne "OK") { return }
-    $s = $dlg.Tag
-    $idx = $cfg.InterfaceIndex
-    Set-Status "מחיל הגדרות..."
     try {
         Remove-NetRoute -InterfaceIndex $idx -DestinationPrefix "0.0.0.0/0" -Confirm:$false -ErrorAction SilentlyContinue
-        if ($s.Dhcp) {
+        if ($b.dhcp) {
             Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -PrefixOrigin Manual -ErrorAction SilentlyContinue |
                 Remove-NetIPAddress -Confirm:$false -ErrorAction SilentlyContinue
-            Set-NetIPInterface -InterfaceIndex $idx -Dhcp Enabled -ErrorAction Stop
-            Set-DnsClientServerAddress -InterfaceIndex $idx -ResetServerAddresses -ErrorAction Stop
-            Set-Status "מבקש כתובת מ-DHCP..."
+            Set-NetIPInterface -InterfaceIndex $idx -Dhcp Enabled
+            Set-DnsClientServerAddress -InterfaceIndex $idx -ResetServerAddresses
             ipconfig /renew "$($cfg.InterfaceAlias)" | Out-Null
+            $mode = "DHCP"
         } else {
-            Set-NetIPInterface -InterfaceIndex $idx -Dhcp Disabled -ErrorAction Stop
+            Set-NetIPInterface -InterfaceIndex $idx -Dhcp Disabled
             Get-NetIPAddress -InterfaceIndex $idx -AddressFamily IPv4 -ErrorAction SilentlyContinue |
                 Remove-NetIPAddress -Confirm:$false -ErrorAction SilentlyContinue
-            $ipArgs = @{ InterfaceIndex = $idx; IPAddress = $s.IP; PrefixLength = $s.Prefix; AddressFamily = "IPv4"; ErrorAction = "Stop" }
-            if ($s.Gw) { $ipArgs.DefaultGateway = $s.Gw }
+            $ipArgs = @{ InterfaceIndex = $idx; IPAddress = $ip; PrefixLength = $prefix; AddressFamily = "IPv4" }
+            if ($gw) { $ipArgs.DefaultGateway = $gw }
             New-NetIPAddress @ipArgs | Out-Null
-            if ($s.Dns.Count) { Set-DnsClientServerAddress -InterfaceIndex $idx -ServerAddresses $s.Dns -ErrorAction Stop }
-            else { Set-DnsClientServerAddress -InterfaceIndex $idx -ResetServerAddresses -ErrorAction Stop }
+            if ($dns.Count) { Set-DnsClientServerAddress -InterfaceIndex $idx -ServerAddresses $dns }
+            else { Set-DnsClientServerAddress -InterfaceIndex $idx -ResetServerAddresses }
+            $mode = "$ip/$prefix"
         }
         Start-Sleep -Seconds 2
-        Update-Adapters
-        $mode = if ($s.Dhcp) { "DHCP" } else { "$($s.IP)/$($s.Prefix)" }
-        Set-Status "הכתובת עודכנה: $mode"
-        Show-Msg "ההגדרות הוחלו בהצלחה ($mode)." | Out-Null
+        return @{ ok = $true; mode = $mode }
     } catch {
-        Set-Status "שגיאה בהגדרת IP."
-        Show-Msg "שגיאה בהגדרת הכתובת:`r`n$($_.Exception.Message)" "Error" | Out-Null
+        return @{ ok = $false; error = "failed"; detail = $_.Exception.Message }
     }
 }
 
-function Restart-AsAdmin {
+# ------------------------------------------------------ Device access ----
+
+function Invoke-Ports([string]$ip) {
+    if (-not (Test-IPv4 $ip)) { throw "כתובת לא תקינה" }
+    $ports = [int[]]@($MgmtPorts.Keys)
+    $open = [AvivNet]::Ports($ip, $ports, 700)
+    $list = for ($i = 0; $i -lt $ports.Count; $i++) {
+        [ordered]@{ port = $ports[$i]; service = $MgmtPorts[$ports[$i]]; open = $open[$i] }
+    }
+    $p = [AvivNet]::Probe($ip, 1000, $false)
+    return [ordered]@{ ip = $ip; ports = @($list); alive = $p.Alive; rtt = $(if ($p.Alive) { [int]$p.Rtt } else { $null }) }
+}
+
+function Invoke-Open($b) {
+    $ip = "$($b.ip)".Trim()
+    if (-not (Test-IPv4 $ip)) { throw "כתובת לא תקינה" }
+    $port = [int]$b.port
+    switch ("$($b.kind)") {
+        "http"   { Start-Process ("http://{0}{1}/" -f $ip, $(if ($port -and $port -ne 80) { ":$port" } else { "" })) }
+        "https"  { Start-Process ("https://{0}{1}/" -f $ip, $(if ($port -and $port -ne 443) { ":$port" } else { "" })) }
+        "rdp"    { Start-Process "mstsc.exe" -ArgumentList "/v:$ip$(if ($port -and $port -ne 3389) { ":$port" })" }
+        "ssh"    {
+            $user = "$($b.user)" -replace '[^A-Za-z0-9._\-]', ''
+            $target = if ($user) { "$user@$ip" } else { $ip }
+            Start-Process "cmd.exe" -ArgumentList "/k ssh $target$(if ($port -and $port -ne 22) { " -p $port" })"
+        }
+        "telnet" {
+            if (-not (Get-Command telnet.exe -ErrorAction SilentlyContinue)) { return @{ ok = $false; error = "noTelnet" } }
+            Start-Process "cmd.exe" -ArgumentList "/k telnet $ip$(if ($port -and $port -ne 23) { " $port" })"
+        }
+        "ping"   { Start-Process "cmd.exe" -ArgumentList "/k ping -t $ip" }
+        "share"  { Start-Process "explorer.exe" -ArgumentList "\\$ip" }
+        default  { throw "Unknown action" }
+    }
+    return @{ ok = $true }
+}
+
+# ------------------------------------------------------ File dialogs ----
+
+function Invoke-Import {
+    $owner = New-Owner
     try {
-        Save-Plan
-        Start-Process powershell.exe -Verb RunAs -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -File `"$PSCommandPath`""
-        $btnAdmin.Tag = $true   # skip the save prompt on close; the plan was just saved
-        $form.Close()
+        $ofd = New-Object System.Windows.Forms.OpenFileDialog
+        $ofd.Filter = "Excel / CSV|*.xlsx;*.xls;*.xlsm;*.csv|All files|*.*"
+        $ofd.Title = "בחר קובץ: עמודות שם, סוג, MAC, IP, הערות (שורה ראשונה = כותרות)"
+        if ($ofd.ShowDialog($owner) -ne "OK") { return @{ cancel = $true } }
+        $path = $ofd.FileName
+    } finally { $owner.Dispose() }
+    try {
+        $rows = if ($path -match '\.(xlsx|xls|xlsm)$') { @(Read-PlanExcel $path) } else { @(Read-PlanCsv $path) }
     } catch {
-        Show-Msg "ההפעלה כמנהל בוטלה." "Warning" | Out-Null
+        return @{ error = "importFailed"; detail = $_.Exception.Message }
+    }
+    return [ordered]@{ plan = @($rows); file = (Split-Path $path -Leaf) }
+}
+
+function Invoke-Export($b) {
+    $owner = New-Owner
+    try {
+        $sfd = New-Object System.Windows.Forms.SaveFileDialog
+        $sfd.Filter = "CSV (Excel)|*.csv"
+        $sfd.FileName = "AVIV_report_{0}_{1:yyyyMMdd_HHmm}.csv" -f $env:COMPUTERNAME, (Get-Date)
+        $sfd.InitialDirectory = $Root
+        if ($sfd.ShowDialog($owner) -ne "OK") { return @{ cancel = $true } }
+        Write-Csv $sfd.FileName @($b.rows)
+        return @{ ok = $true; path = $sfd.FileName }
+    } finally { $owner.Dispose() }
+}
+
+function Invoke-Elevate($b) {
+    if ($b.plan) { Save-Plan $b.plan }
+    try {
+        Start-Process powershell.exe -Verb RunAs -ArgumentList "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$PSCommandPath`""
+    } catch {
+        return @{ ok = $false; error = "cancelled" }
+    }
+    $script:Quit = $true
+    return @{ ok = $true }
+}
+
+# ------------------------------------------------------------- Server ----
+
+function Send-Bytes($ctx, [int]$code, [byte[]]$bytes, [string]$type) {
+    $res = $ctx.Response
+    $res.StatusCode = $code
+    $res.ContentType = $type
+    $res.Headers["Cache-Control"] = "no-store"
+    $res.ContentLength64 = $bytes.Length
+    $res.OutputStream.Write($bytes, 0, $bytes.Length)
+    $res.OutputStream.Close()
+}
+
+function Send-Json($ctx, $obj, [int]$code = 200) {
+    $json = ConvertTo-Json -InputObject $obj -Depth 8 -Compress
+    Send-Bytes $ctx $code ([Text.Encoding]::UTF8.GetBytes($json)) "application/json; charset=utf-8"
+}
+
+function Invoke-Request($ctx) {
+    $req = $ctx.Request
+    $path = $req.Url.AbsolutePath
+
+    if ($req.HttpMethod -eq "GET" -and $path -eq "/") {
+        Send-Bytes $ctx 200 ([IO.File]::ReadAllBytes($UiFile)) "text/html; charset=utf-8"
+        return
+    }
+    if ($req.HttpMethod -ne "POST" -or -not $path.StartsWith("/api/")) {
+        Send-Bytes $ctx 404 ([Text.Encoding]::UTF8.GetBytes("Not found")) "text/plain"
+        return
+    }
+    # Every API call carries the per-run token, so other web pages cannot drive AVIV.
+    $tok = $req.Headers["X-Aviv-Token"]
+    if (-not $tok) { $tok = $req.QueryString["t"] }
+    if ($tok -ne $Token) { Send-Json $ctx @{ error = "forbidden" } 403; return }
+
+    $b = $null
+    if ($req.HasEntityBody) {
+        $sr = New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8)
+        $txt = $sr.ReadToEnd(); $sr.Close()
+        if ($txt.Trim()) { $b = ConvertFrom-Json $txt }
+    }
+
+    $out =
+        if     ($path -eq "/api/state")    { [ordered]@{ adapters = @(Get-Adapters); admin = $IsAdmin; computer = $env:COMPUTERNAME
+                                                         plan = @(if (Test-Path -LiteralPath $PlanFile) { Read-PlanCsv $PlanFile }); freeStart = $FreeIpStart } }
+        elseif ($path -eq "/api/adapters") { [ordered]@{ adapters = @(Get-Adapters) } }
+        elseif ($path -eq "/api/plan")     { Save-Plan $b.plan; @{ ok = $true } }
+        elseif ($path -eq "/api/scan")     { Invoke-Scan ([int]$b.adapter) $b.plan }
+        elseif ($path -eq "/api/assign")   { Invoke-Assign ([int]$b.adapter) $b.plan }
+        elseif ($path -eq "/api/setip")    { Invoke-SetIp $b }
+        elseif ($path -eq "/api/ports")    { Invoke-Ports "$($b.ip)" }
+        elseif ($path -eq "/api/open")     { Invoke-Open $b }
+        elseif ($path -eq "/api/import")   { Invoke-Import }
+        elseif ($path -eq "/api/export")   { Invoke-Export $b }
+        elseif ($path -eq "/api/elevate")  { Invoke-Elevate $b }
+        elseif ($path -eq "/api/ping")     { @{ ok = $true } }
+        elseif ($path -eq "/api/bye")      { $script:ByeAt = (Get-Date).AddSeconds(6); @{ ok = $true } }
+        else                               { $null }
+
+    if ($null -eq $out) { Send-Json $ctx @{ error = "notFound" } 404 } else { Send-Json $ctx $out }
+}
+
+function Start-AppWindow([string]$url) {
+    $candidates = @(
+        "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+        "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
+        "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
+        "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe",
+        "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe"
+    )
+    $browser = $candidates | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
+    if ($browser) {
+        $profileDir = Join-Path $env:LOCALAPPDATA "AVIV\browser"
+        Start-Process $browser -ArgumentList "--app=$url", "--window-size=1440,900", "--user-data-dir=`"$profileDir`"", "--no-first-run", "--no-default-browser-check"
+    } else {
+        Start-Process $url
     }
 }
 
-# ------------------------------------------------------------ Actions ----
+try {
+    if (-not (Test-Path -LiteralPath $UiFile)) { throw "הקובץ AVIV.html חסר. שמור אותו באותה תיקייה עם AVIV.ps1." }
 
-function Invoke-Safe([scriptblock]$action) {
-    Set-Busy $true
-    try { & $action }
-    catch { Set-Status "שגיאה."; Show-Msg "שגיאה:`r`n$($_.Exception.Message)" "Error" | Out-Null }
-    finally { Set-Busy $false }
+    $probe = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0)
+    $probe.Start(); $port = $probe.LocalEndpoint.Port; $probe.Stop()
+    $Token = [guid]::NewGuid().ToString("N")
+
+    $listener = New-Object System.Net.HttpListener
+    $listener.Prefixes.Add("http://localhost:$port/")
+    $listener.Start()
+
+    Start-AppWindow "http://localhost:$port/?t=$Token"
+
+    # The page pings every 30 s and says goodbye when it closes. Exit shortly after goodbye
+    # (a reload says goodbye too, then reconnects at once), or if it goes silent for 5 minutes.
+    $script:Quit = $false
+    $script:ByeAt = $null
+    $lastSeen = (Get-Date).AddMinutes(1)
+    while (-not $script:Quit) {
+        $task = $listener.GetContextAsync()
+        while (-not $task.Wait(500)) {
+            $now = Get-Date
+            if (($script:ByeAt -and $now -gt $script:ByeAt) -or ($now -gt $lastSeen.AddMinutes(5))) { $script:Quit = $true; break }
+        }
+        if ($script:Quit) { break }
+        $ctx = $task.Result
+        $lastSeen = Get-Date
+        $script:ByeAt = $null
+        try { Invoke-Request $ctx }
+        catch {
+            try { Send-Json $ctx @{ error = "server"; detail = $_.Exception.Message } 500 } catch { }
+        }
+    }
+    $listener.Stop()
+} catch {
+    [System.Windows.Forms.MessageBox]::Show("AVIV לא הצליח לעלות:`r`n`r`n$($_.Exception.Message)", "AVIV",
+        [System.Windows.Forms.MessageBoxButtons]::OK, [System.Windows.Forms.MessageBoxIcon]::Error) | Out-Null
+    exit 1
 }
-
-$btnRefresh.Add_Click({ Invoke-Safe { Update-Adapters; Set-Status "רשימת הכרטיסים עודכנה." } })
-$btnScan.Add_Click({ Invoke-Safe { Invoke-Scan } })
-$btnSetIp.Add_Click({ Invoke-Safe { Show-SetIpDialog } })
-$btnAdmin.Add_Click({ Restart-AsAdmin })
-$btnAssign.Add_Click({ Invoke-Safe { Invoke-AssignFree } })
-$btnSave.Add_Click({ Invoke-Safe { Save-Plan } })
-
-$btnImport.Add_Click({
-    $ofd = New-Object System.Windows.Forms.OpenFileDialog
-    $ofd.Filter = "Excel / CSV|*.xlsx;*.xls;*.xlsm;*.csv|כל הקבצים|*.*"
-    $ofd.Title = "בחר קובץ: עמודות שם, סוג, MAC, IP, הערות (שורה ראשונה = כותרות)"
-    if ($ofd.ShowDialog($form) -eq "OK") { Invoke-Safe { Import-Plan $ofd.FileName } }
-})
-
-$btnDelRow.Add_Click({
-    foreach ($r in @($gridPlan.SelectedRows)) { if (-not $r.IsNewRow) { $gridPlan.Rows.Remove($r) } }
-})
-
-$btnAddUnknown.Add_Click({
-    $n = 0
-    foreach ($r in $script:LastResults) {
-        if ($r.Kind -eq "Unknown") { Add-PlanRow "" "" $r.MAC $r.IP "נוסף מסריקה $(Get-Date -Format 'dd/MM/yyyy')"; $n++ }
-    }
-    Set-Status $(if ($n) { "נוספו $n התקנים לתוכנית. מלא להם שם ושמור." } else { "אין התקנים לא מוכרים להוספה." })
-})
-
-$btnExport.Add_Click({
-    if (-not $script:LastResults) { Set-Status "אין תוצאות לייצוא. בצע סריקה קודם."; return }
-    $sfd = New-Object System.Windows.Forms.SaveFileDialog
-    $sfd.Filter = "CSV (נפתח באקסל)|*.csv"
-    $sfd.FileName = "AVIV_report_{0}_{1:yyyyMMdd_HHmm}.csv" -f $env:COMPUTERNAME, (Get-Date)
-    $sfd.InitialDirectory = $PSScriptRoot
-    if ($sfd.ShowDialog($form) -eq "OK") {
-        $script:LastResults | Select-Object @{ n = "סטטוס"; e = { $StatusInfo[$_.Kind].Text } }, @{ n = "IP"; e = { $_.IP } },
-            @{ n = "MAC"; e = { $_.MAC } }, @{ n = "שם"; e = { $_.Name } }, @{ n = "זמן תגובה"; e = { $_.Rtt } }, @{ n = "פירוט"; e = { $_.Details } } |
-            Export-Csv -LiteralPath $sfd.FileName -NoTypeInformation -Encoding UTF8
-        Set-Status "הדוח נשמר: $($sfd.FileName)"
-    }
-})
-
-$form.Add_Shown({
-    $split.SplitterDistance = [int]($split.Height * 0.42)
-    Update-Adapters
-    if (Test-Path -LiteralPath $PlanFile) { Import-Plan $PlanFile }
-    $form.Activate()
-})
-
-$form.Add_FormClosing({
-    param($s, $e)
-    $gridPlan.EndEdit() | Out-Null
-    if ($gridPlan.Rows.Count -gt 1 -and -not $btnAdmin.Tag) {
-        $a = Show-Msg "לשמור את תוכנית הכתובות לפני היציאה?" "Question" "YesNoCancel"
-        if ($a -eq "Cancel") { $e.Cancel = $true; return }
-        if ($a -eq "Yes") { Save-Plan }
-    }
-})
-
-[void]$form.ShowDialog()
