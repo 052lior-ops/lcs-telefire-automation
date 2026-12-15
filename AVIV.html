@@ -263,6 +263,73 @@ dialog::backdrop { background: rgba(15,23,42,.45); backdrop-filter: blur(2px); }
 .toast .tdot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex: none; background: var(--tone, #818cf8); }
 @keyframes pop { from { transform: translateY(8px); opacity: 0; } }
 
+/* ---------- equipment ---------- */
+.dev-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; padding: 16px; }
+.dev {
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; background: var(--panel-2);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.dev-top { display: flex; gap: 12px; align-items: flex-start; }
+.dev-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+.dev h4 { margin: 0; font-size: 15px; }
+.dev .meta { color: var(--muted); font-size: 12.5px; }
+.dev .status { font-size: 13px; padding: 8px 10px; border-radius: 10px; background: var(--panel); border: 1px solid var(--border); }
+.dev .status.err { background: var(--red-bg); color: var(--red); border-color: transparent; }
+.dev .stats { display: flex; gap: 6px; flex-wrap: wrap; }
+.tag { font-size: 12px; padding: 2px 8px; border-radius: 6px; background: var(--gray-bg); color: var(--gray); }
+.tag.v { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.dev .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+
+/* ---------- security ---------- */
+.sev-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 16px 16px 0; }
+.sev { border-radius: 12px; padding: 12px 14px; background: var(--tone-bg); color: var(--tone); }
+.sev b { font-size: 24px; display: block; }
+.t-high { --tone: var(--red); --tone-bg: var(--red-bg); }
+.t-medium { --tone: var(--orange); --tone-bg: var(--orange-bg); }
+.t-info { --tone: var(--blue); --tone-bg: var(--blue-bg); }
+td.fix { color: var(--muted); font-size: 13px; }
+
+/* ---------- AI ---------- */
+.ai { display: flex; flex-direction: column; height: calc(100vh - 330px); min-height: 420px; }
+.ai-log { flex: 1; overflow: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.msg { max-width: 860px; padding: 12px 16px; border-radius: 14px; line-height: 1.6; }
+.msg.user { align-self: flex-start; background: var(--accent-soft); color: var(--text); border-start-start-radius: 4px; white-space: pre-wrap; }
+.msg.bot { align-self: stretch; background: var(--panel-2); border: 1px solid var(--border); border-start-end-radius: 4px; max-width: none; }
+.msg.bot h3, .msg.bot h4, .msg.bot h5 { margin: 14px 0 6px; }
+.msg.bot h3:first-child, .msg.bot h4:first-child { margin-top: 0; }
+.msg.bot p { margin: 6px 0; }
+.msg.bot ul, .msg.bot ol { margin: 6px 0; padding-inline-start: 22px; }
+.msg.bot code { font-family: var(--mono); font-size: 12.5px; background: var(--gray-bg); padding: 1px 5px; border-radius: 5px; }
+.msg.bot pre { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 10px; overflow: auto; text-align: left; }
+.msg.bot pre code { background: none; padding: 0; color: inherit; }
+.msg.bot table { border-collapse: collapse; margin: 8px 0; width: auto; }
+.msg.bot th, .msg.bot td { border: 1px solid var(--border); padding: 6px 10px; position: static; }
+.msg .meta { font-size: 11.5px; color: var(--faint); margin-top: 8px; }
+.msg.err { background: var(--red-bg); color: var(--red); align-self: stretch; }
+.ai-quick { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 18px 10px; }
+.ai-input { display: flex; gap: 10px; padding: 12px 18px 16px; border-top: 1px solid var(--border); align-items: flex-end; }
+.ai-input textarea {
+  flex: 1; resize: none; min-height: 44px; max-height: 160px; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+  background: var(--panel-2); outline: none; font: inherit; color: inherit;
+}
+.ai-input textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ai-note { font-size: 12px; color: var(--faint); padding: 0 18px 10px; }
+.thinking { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+
+/* settings & device dialogs */
+.field textarea {
+  min-height: 70px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; background: var(--panel-2);
+  direction: ltr; text-align: right; font-family: var(--mono); outline: none; color: inherit;
+}
+.field select { height: 36px; border: 1px solid var(--border); border-radius: 10px; padding: 0 10px; background: var(--panel-2); }
+.field input.rtl-in { direction: rtl; text-align: right; font-family: inherit; }
+.fhint { font-size: 12px; color: var(--faint); margin: -4px 0 10px 0; padding-inline-start: 120px; }
+.box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 10px 0; background: var(--panel-2); }
+.box h4 { margin: 0 0 8px; font-size: 13.5px; }
+.pwgen { display: flex; gap: 8px; align-items: center; }
+.pwgen input { flex: 1; height: 34px; border: 1px solid var(--border); border-radius: 9px; padding: 0 10px; font-family: var(--mono); direction: ltr; background: var(--panel); color: inherit; }
+dialog.wide { width: 560px; }
+
 @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, 1fr); } .brand .sub { display: none; } }
 </style>
 </head>
@@ -286,6 +353,13 @@ dialog::backdrop { background: rgba(15,23,42,.45); backdrop-filter: blur(2px); }
 
   <div class="spacer"></div>
   <span id="adminBadge" class="badge"></span>
+  <button class="btn icon ghost" id="btnSettings" title="הגדרות">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+  </button>
+  <button class="btn" id="btnAi" title="עוזר AI">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+    עוזר AI
+  </button>
   <button class="btn" id="btnSetIp">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     הגדרת IP למחשב
@@ -307,6 +381,9 @@ dialog::backdrop { background: rgba(15,23,42,.45); backdrop-filter: blur(2px); }
       <div class="tabs">
         <button class="tab active" data-tab="results">תוצאות סריקה <span class="count" id="cntResults">0</span></button>
         <button class="tab" data-tab="plan">תוכנית כתובות <span class="count" id="cntPlan">0</span></button>
+        <button class="tab" data-tab="devices">ציוד רשת <span class="count" id="cntDevices">0</span></button>
+        <button class="tab" data-tab="security">אבטחה</button>
+        <button class="tab" data-tab="ai">עוזר AI</button>
       </div>
 
       <!-- results toolbar -->
@@ -325,6 +402,20 @@ dialog::backdrop { background: rgba(15,23,42,.45); backdrop-filter: blur(2px); }
       <button class="btn sm" id="btnAddRow" data-for="plan" hidden>+ שורה חדשה</button>
       <button class="btn sm" id="btnImport" data-for="plan" hidden>ייבוא מאקסל / CSV</button>
       <button class="btn sm" id="btnAssign" data-for="plan" hidden>הקצאת כתובות פנויות</button>
+
+      <!-- devices toolbar -->
+      <div class="spacer" data-for="devices" hidden></div>
+      <button class="btn sm" id="btnReadAll" data-for="devices" hidden>קריאת כל הציוד</button>
+      <button class="btn sm primary" id="btnAddDev" data-for="devices" hidden>+ הוספת נתב / מתג</button>
+
+      <!-- security toolbar -->
+      <div class="spacer" data-for="security" hidden></div>
+      <button class="btn sm" id="btnAuditAi" data-for="security" hidden>ניתוח עם AI</button>
+      <button class="btn sm primary" id="btnAudit" data-for="security" hidden>הרצת בדיקת אבטחה</button>
+
+      <!-- AI toolbar -->
+      <div class="spacer" data-for="ai" hidden></div>
+      <button class="btn sm" id="btnAiNew" data-for="ai" hidden>שיחה חדשה</button>
     </div>
 
     <div id="view-results">
@@ -332,6 +423,19 @@ dialog::backdrop { background: rgba(15,23,42,.45); backdrop-filter: blur(2px); }
     </div>
     <div id="view-plan" hidden>
       <div class="table-wrap" id="planWrap"></div>
+    </div>
+    <div id="view-devices" hidden><div id="devWrap"></div></div>
+    <div id="view-security" hidden><div id="secWrap"></div></div>
+    <div id="view-ai" hidden>
+      <div class="ai">
+        <div class="ai-log" id="aiLog"></div>
+        <div class="ai-quick" id="aiQuick"></div>
+        <div class="ai-input">
+          <textarea id="aiText" rows="1" placeholder="שאלו את העוזר על הרשת… (Enter לשליחה, Shift+Enter לשורה חדשה)"></textarea>
+          <button class="btn primary" id="aiSend">שליחה</button>
+        </div>
+        <div class="ai-note" id="aiNote"></div>
+      </div>
     </div>
   </div>
 </main>
@@ -380,6 +484,60 @@ dialog::backdrop { background: rgba(15,23,42,.45); backdrop-filter: blur(2px); }
   </form>
 </dialog>
 
+<!-- settings dialog -->
+<dialog id="dlgSettings" class="wide">
+  <div class="dlg-head"><h3>הגדרות</h3><p>ההגדרות נשמרות בתיקייה של AVIV. המפתח מוצפן ונגיש רק למשתמש Windows הזה.</p></div>
+  <div class="dlg-body">
+    <div class="box">
+      <h4>עוזר AI (Claude)</h4>
+      <div class="field"><label>מפתח API</label><input id="sKey" type="password" autocomplete="off" placeholder="sk-ant-…"></div>
+      <div class="fhint" id="sKeyState"></div>
+      <label class="check"><input type="checkbox" id="sConsent"> אני מאשר לשלוח ל-Claude נתוני סריקה לצורך ניתוח: כתובות IP, MAC, שמות וסוגי התקנים, פורטים פתוחים וטבלאות מהנתבים. סיסמאות ומפתחות אף פעם לא נשלחים.</label>
+      <div style="margin-top:8px"><button class="btn sm danger" id="sClearKey" type="button">מחיקת המפתח</button></div>
+    </div>
+    <div class="box">
+      <h4>רשתות ו-VLANs נוספים לסריקה</h4>
+      <div class="field" style="align-items:start"><label>רשתות (אחת בשורה)</label><textarea id="sSubnets" placeholder="192.168.20.0/24"></textarea></div>
+      <div class="fhint">נסרקות בפינג דרך הנתב. כדי לראות גם MAC והתנגשויות ב-VLAN אחר, הוסיפו את הנתב בלשונית "ציוד רשת".</div>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn primary" id="sSave">שמירה</button>
+    <button class="btn" id="sCancel">ביטול</button>
+  </div>
+</dialog>
+
+<!-- device dialog -->
+<dialog id="dlgDev" class="wide">
+  <div class="dlg-head"><h3 id="dvTitle">הוספת נתב / מתג</h3><p>AVIV קוראת מהציוד את טבלאות ה-ARP, ה-MAC וה-VLANs, כדי לראות את כל הרשתות.</p></div>
+  <div class="dlg-body">
+    <div class="seg" id="dvKind">
+      <button type="button" data-kind="snmp">SNMP (כל היצרנים)</button>
+      <button type="button" data-kind="mikrotik">MikroTik (REST API)</button>
+    </div>
+    <div class="field"><label>שם</label><input id="dvName" class="rtl-in" placeholder="למשל: מתג ראשי קומה 1"></div>
+    <div class="field"><label>כתובת IP</label><input id="dvIp" placeholder="192.168.1.1"></div>
+    <div class="field" data-k="mikrotik"><label>משתמש</label><input id="dvUser" placeholder="admin"></div>
+    <div class="field"><label id="dvSecretLabel">Community</label><input id="dvSecret" type="password" autocomplete="new-password"></div>
+    <div class="fhint" id="dvSecretHint"></div>
+    <label class="check" data-k="mikrotik"><input type="checkbox" id="dvHttps" checked> חיבור מאובטח (HTTPS / www-ssl)</label>
+    <div class="box">
+      <h4>מחולל סיסמאות חזקות</h4>
+      <div class="pwgen">
+        <input id="pwOut" readonly>
+        <button class="btn sm" type="button" id="pwGen">סיסמה חדשה</button>
+        <button class="btn sm" type="button" id="pwCopy">העתקה</button>
+        <button class="btn sm" type="button" id="pwUse">השתמש כאן</button>
+      </div>
+      <div class="fhint" style="padding:6px 0 0">החליפו את הסיסמה בציוד עצמו, ואז שמרו אותה כאן. סיסמה ייחודית לכל התקן.</div>
+    </div>
+  </div>
+  <div class="dlg-foot">
+    <button class="btn primary" id="dvSave">שמירה וקריאה</button>
+    <button class="btn" id="dvCancel">ביטול</button>
+  </div>
+</dialog>
+
 <!-- confirm dialog -->
 <dialog id="dlgConfirm">
   <div class="dlg-head"><h3 id="cTitle"></h3><p id="cText"></p></div>
@@ -417,6 +575,8 @@ const TYPES = ["מחשב", "מצלמה", "רכזת", "בקר", "מדפסת", "נ
 
 const state = {
   adapters: [], admin: false, computer: "", plan: [], scan: null, filter: "all", search: "", tab: "results", busy: false,
+  settings: { extraSubnets: [], aiConsent: false, hasKey: false }, devices: [], audit: null,
+  ai: { log: [], busy: false, started: false },
 };
 
 /* ---------------- api ---------------- */
@@ -478,8 +638,11 @@ function describe(r) {
     case "planErr": return r.errors.map(e => PLAN_ERR[e] || e).join(" · ");
     case "wrongIp": return `ההתקן נמצא בכתובת ${r.foundAt.join(", ")} במקום ${r.ip || "—"}.`;
     case "offline": return r.ip ? "לא עונה. בדקו חשמל, כבל, ושהכתובת הוגדרה בהתקן." : "ה-MAC לא נמצא ברשת ואין IP מתוכנן.";
-    case "unknown": return f.includes("noPing") ? "התקן לא מוכר · חוסם פינג (עונה ל-ARP)" : "התקן לא מוכר ברשת";
-    case "ok": return f.includes("remote") ? "מחוץ לרשת המקומית · נבדק בפינג בלבד"
+    case "unknown": return f.includes("viaRouter") ? "התקן לא מוכר · נמצא בטבלת הנתב (רשת / VLAN אחר)"
+      : f.includes("remote") ? "התקן לא מוכר · ברשת נוספת (פינג בלבד)"
+      : f.includes("noPing") ? "התקן לא מוכר · חוסם פינג (עונה ל-ARP)" : "התקן לא מוכר ברשת";
+    case "ok": return f.includes("viaRouter") ? "נמצא בטבלת הנתב (רשת / VLAN אחר)"
+      : f.includes("remote") ? "מחוץ לרשת המקומית · נבדק בפינג בלבד"
       : f.includes("suggestMac") ? "מומלץ להוסיף את ה-MAC לתוכנית כדי לזהות התנגשויות"
       : f.includes("noPing") ? "חוסם פינג (עונה ל-ARP)" : "";
     case "self": return "המחשב שממנו רצה הסריקה";
@@ -580,7 +743,7 @@ function renderResults() {
   const rows = filtered();
   if (!rows.length) { wrap.innerHTML = `<div class="empty"><h3>אין תוצאות</h3><p>אין שורות שמתאימות לסינון הנוכחי.</p></div>`; return; }
   wrap.innerHTML = `<table><thead><tr>
-      <th>סטטוס</th><th>כתובת IP</th><th>MAC</th><th>שם</th><th>סוג</th><th>זמן תגובה</th><th>פירוט</th><th></th>
+      <th>סטטוס</th><th>כתובת IP</th><th>MAC</th><th>שם</th><th>סוג</th><th>VLAN / פורט</th><th>זמן תגובה</th><th>פירוט</th><th></th>
     </tr></thead><tbody>${rows.map(r => `
       <tr class="clickable" data-ip="${esc(r.ip)}" data-i="${state.scan.results.indexOf(r)}">
         <td><span class="pill t-${r.kind}">${KINDS[r.kind]?.label || r.kind}</span></td>
@@ -588,10 +751,16 @@ function renderResults() {
         <td><span class="ltr mono">${(r.macs || []).map(esc).join("<br>") || "—"}</span></td>
         <td>${esc(r.name) || `<span style="color:var(--faint)">—</span>`}</td>
         <td>${esc(r.type)}</td>
+        <td>${vlanCell(r)}</td>
         <td>${latency(r.rtt)}</td>
         <td class="details">${esc(describe(r))}</td>
         <td class="actions">${r.ip && r.kind !== "self" ? `<button class="btn sm" data-open="${state.scan.results.indexOf(r)}">ניהול ›</button>` : ""}</td>
       </tr>`).join("")}</tbody></table>`;
+}
+
+function vlanCell(r) {
+  if (r.vlan == null && !r.port) return `<span style="color:var(--faint)">—</span>`;
+  return `<span title="${esc(r.sw || "")}">${r.vlan != null ? `<span class="tag v">VLAN ${r.vlan}</span> ` : ""}<span style="color:var(--muted);font-size:12.5px">${esc(r.port || "")}</span></span>`;
 }
 
 function planStatus(i) {
@@ -632,14 +801,14 @@ function renderPlan() {
       </tr>`).join("")}</tbody></table>`;
 }
 
-function renderAll() { renderNetInfo(); renderKpis(); renderResults(); renderPlan(); }
+function renderAll() { renderNetInfo(); renderKpis(); renderResults(); renderPlan(); renderDevices(); renderSecurity(); }
 
 /* ---------------- tabs & filters ---------------- */
 function setTab(t) {
   state.tab = t;
   $$(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
-  $("#view-results").hidden = t !== "results";
-  $("#view-plan").hidden = t !== "plan";
+  ["results", "plan", "devices", "security", "ai"].forEach(v => $("#view-" + v).hidden = t !== v);
+  if (t === "ai") { renderAi(); setTimeout(() => $("#aiText").focus(), 50); }
   $$("[data-for]").forEach(el => el.hidden = el.dataset.for !== t);
 }
 $$(".tab").forEach(b => b.onclick = () => setTab(b.dataset.tab));
@@ -694,7 +863,9 @@ async function loadState() {
   const s = await api("state");
   state.adapters = s.adapters || []; state.admin = !!s.admin; state.computer = s.computer || "";
   state.plan = (s.plan || []).map(p => ({ name: p.name || "", type: p.type || "", mac: p.mac || "", ip: p.ip || "", notes: p.notes || "" }));
+  if (s.settings) state.settings = s.settings;
   renderAdapters(); renderAll();
+  loadDevices();
 }
 
 async function doScan() {
@@ -705,7 +876,9 @@ async function doScan() {
   const tick = setInterval(() => $("#scanLabel").textContent = `סורק… ${Math.round((Date.now() - t0) / 1000)} שנ׳`, 500);
   try {
     state.scan = await api("scan", { adapter: a.index, plan: state.plan });
-    state.filter = "all";
+    state.filter = "all"; state.audit = null;
+    loadDevices();
+    (state.scan.equipment || []).filter(e => !e.ok).forEach(e => toast(`לא ניתן לקרוא את ${e.name}: ${e.error}`, "conflict"));
     renderAll();
     const c = counts(), problems = ["conflict", "taken", "planErr", "wrongIp", "offline"].reduce((x, k) => x + (c[k] || 0), 0);
     toast(problems ? `הסריקה הסתיימה · נמצאו ${problems} בעיות` : "הסריקה הסתיימה · אין בעיות", problems ? "problem" : "ok");
@@ -900,6 +1073,288 @@ $("#resultsWrap").addEventListener("click", e => {
   const r = state.scan.results[+tr.dataset.i];
   if (r.ip && r.kind !== "self") openDrawer(r);
 });
+
+
+/* ---------------- settings ---------------- */
+function openSettings() {
+  const st = state.settings;
+  $("#sKey").value = "";
+  $("#sKeyState").textContent = st.hasKey ? "✓ מפתח שמור. השאירו ריק כדי לא לשנות." : "אין מפתח. יוצרים מפתח ב-platform.claude.com (Console) ← API Keys.";
+  $("#sConsent").checked = !!st.aiConsent;
+  $("#sSubnets").value = (st.extraSubnets || []).join("\n");
+  $("#sClearKey").hidden = !st.hasKey;
+  $("#dlgSettings").showModal();
+}
+async function saveSettings(extra) {
+  const body = Object.assign({ aiKey: $("#sKey").value.trim(), aiConsent: $("#sConsent").checked,
+    extraSubnets: $("#sSubnets").value.split(/\s+/).filter(Boolean) }, extra || {});
+  try {
+    const r = await api("settings-save", body);
+    if (!r.ok) { toast(r.error === "badSubnet" ? `רשת לא תקינה: ${r.detail} (פורמט: 192.168.20.0/24)` : r.error, "conflict"); return; }
+    state.settings = r.settings; $("#dlgSettings").close(); toast("ההגדרות נשמרו", "ok"); renderAi();
+  } catch (e) { toast(e.message, "conflict"); }
+}
+$("#btnSettings").onclick = openSettings;
+$("#sCancel").onclick = () => $("#dlgSettings").close();
+$("#sSave").onclick = () => saveSettings();
+$("#sClearKey").onclick = () => saveSettings({ aiKey: "", clearKey: true });
+
+/* ---------------- password generator ---------------- */
+function genPassword(len = 20) {
+  const sets = ["ABCDEFGHJKLMNPQRSTUVWXYZ", "abcdefghijkmnopqrstuvwxyz", "23456789", "!@#$%^*-_=+?"];
+  const all = sets.join(""), out = [];
+  const rnd = n => { const a = new Uint32Array(1); let x; do { crypto.getRandomValues(a); x = a[0]; } while (x >= Math.floor(2 ** 32 / n) * n); return x % n; };
+  sets.forEach(set => out.push(set[rnd(set.length)]));
+  while (out.length < len) out.push(all[rnd(all.length)]);
+  for (let i = out.length - 1; i > 0; i--) { const j = rnd(i + 1); [out[i], out[j]] = [out[j], out[i]]; }
+  return out.join("");
+}
+$("#pwGen").onclick = () => { $("#pwOut").value = genPassword(); };
+$("#pwCopy").onclick = () => { if ($("#pwOut").value) { navigator.clipboard?.writeText($("#pwOut").value); toast("הסיסמה הועתקה"); } };
+$("#pwUse").onclick = () => { if ($("#pwOut").value) { $("#dvSecret").value = $("#pwOut").value; $("#dvSecret").type = "text"; } };
+
+/* ---------------- network equipment ---------------- */
+async function loadDevices() {
+  try { const r = await api("devices"); state.devices = r.devices || []; renderDevices(); } catch { }
+}
+let devKind = "snmp", devEditId = null;
+function setDevKind(k) {
+  devKind = k;
+  $$("#dvKind button").forEach(b => b.classList.toggle("active", b.dataset.kind === k));
+  $$('#dlgDev [data-k="mikrotik"]').forEach(el => el.hidden = k !== "mikrotik");
+  $("#dvSecretLabel").textContent = k === "snmp" ? "Community" : "סיסמה";
+  $("#dvSecret").placeholder = k === "snmp" ? "public" : "";
+  $("#dvSecretHint").textContent = k === "snmp"
+    ? "SNMP v2c לקריאה בלבד. יש להפעיל SNMP בציוד ולאפשר גישה מהמחשב הזה. מומלץ community שאינו public."
+    : "נדרש RouterOS 7 ושירות www-ssl (או www). מומלץ משתמש לקריאה בלבד (קבוצת read).";
+}
+$$("#dvKind button").forEach(b => b.onclick = () => setDevKind(b.dataset.kind));
+function openDevDialog(d) {
+  devEditId = d?.id || null;
+  $("#dvTitle").textContent = d ? "עריכת ציוד" : "הוספת נתב / מתג";
+  $("#dvName").value = d?.name || ""; $("#dvIp").value = d?.ip || ""; $("#dvUser").value = d?.user || "";
+  $("#dvSecret").value = ""; $("#dvSecret").type = "password"; $("#pwOut").value = "";
+  if (d?.hasSecret) $("#dvSecret").placeholder = "שמור. השאירו ריק כדי לא לשנות";
+  $("#dvHttps").checked = d ? d.https : true;
+  setDevKind(d?.kind || "snmp");
+  if (d?.hasSecret) $("#dvSecret").placeholder = "שמור. השאירו ריק כדי לא לשנות";
+  $("#dlgDev").showModal();
+}
+$("#btnAddDev").onclick = () => openDevDialog();
+$("#dvCancel").onclick = () => $("#dlgDev").close();
+$("#dvSave").onclick = async () => {
+  const ip = $("#dvIp").value.trim();
+  if (!isIp(ip)) { toast("כתובת IP לא תקינה", "conflict"); return; }
+  const btn = $("#dvSave"); btn.disabled = true;
+  try {
+    const r = await api("device-save", { id: devEditId, name: $("#dvName").value.trim() || ip, ip, kind: devKind,
+      user: $("#dvUser").value.trim(), https: $("#dvHttps").checked, secret: $("#dvSecret").value });
+    if (!r.ok) { toast(r.error, "conflict"); return; }
+    $("#dlgDev").close();
+    await loadDevices();
+    await collect(r.id);
+  } catch (e) { toast(e.message, "conflict"); }
+  finally { btn.disabled = false; }
+};
+async function collect(id) {
+  const d = state.devices.find(x => x.id === id); if (!d) return;
+  d._busy = true; renderDevices();
+  try {
+    const r = await api("device-collect", { id });
+    toast(r.ok ? `${d.name}: נקראו ${r.arp.length} רשומות ARP, ${r.fdb.length} כתובות MAC, ${r.vlans.length} VLANs` : `${d.name}: ${r.error}`, r.ok ? "ok" : "conflict");
+  } catch (e) { toast(e.message, "conflict"); }
+  await loadDevices();
+}
+$("#btnReadAll").onclick = async () => { for (const d of state.devices) await collect(d.id); };
+
+function renderDevices() {
+  $("#cntDevices").textContent = state.devices.length;
+  const w = $("#devWrap"); if (!w) return;
+  if (!state.devices.length) {
+    w.innerHTML = `<div class="empty">
+      <div class="art"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="14" width="20" height="6" rx="2"/><path d="M6 17h.01M10 17h.01M12 14V9M8 6a6 6 0 0 1 8 0M5 3.5a10 10 0 0 1 14 0"/></svg></div>
+      <h3>עדיין לא הוגדר ציוד רשת</h3>
+      <p>הוסיפו את הנתב והמתגים, ו-AVIV תראה דרכם את כל ה-VLANs: כתובות, MAC, VLAN ופורט של כל התקן.<br>עובד עם כל ציוד שתומך ב-SNMP (Cisco, HP/Aruba, Ubiquiti, TP-Link, Fortinet ועוד) ועם MikroTik.</p>
+      <button class="btn primary" onclick="document.getElementById('btnAddDev').click()">+ הוספת נתב / מתג</button></div>`;
+    return;
+  }
+  w.innerHTML = `<div class="dev-grid">${state.devices.map(d => {
+    const i = d.info;
+    const status = d._busy ? `<div class="status"><span class="spinner"></span> קורא נתונים…</div>`
+      : !i ? `<div class="status">טרם נקרא</div>`
+      : !i.ok ? `<div class="status err">${esc(i.error)}</div>`
+      : `<div class="status">✓ נקרא ב-${esc(i.at)}${i.sysName ? " · " + esc(i.sysName) : ""}<div class="meta">${esc(i.descr || "")}</div></div>`;
+    const stats = i && i.ok ? `<div class="stats"><span class="tag">ARP: ${i.arp}</span><span class="tag">MAC: ${i.fdb}</span>${(i.vlans || []).slice(0, 12).map(v => `<span class="tag v" title="${esc(v.name)}">VLAN ${v.id}${v.name ? " · " + esc(v.name) : ""}</span>`).join("")}</div>` : "";
+    return `<div class="dev">
+      <div class="dev-top">
+        <span class="dev-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="14" width="20" height="6" rx="2"/><path d="M6 17h.01M10 17h.01M12 14V9M8 6a6 6 0 0 1 8 0"/></svg></span>
+        <div style="flex:1"><h4>${esc(d.name)}</h4><div class="meta"><span class="ltr mono">${esc(d.ip)}</span> · ${d.kind === "mikrotik" ? "MikroTik" : "SNMP"}</div></div>
+      </div>
+      ${status}${stats}
+      <div class="acts">
+        <button class="btn sm" data-dcollect="${d.id}" ${d._busy ? "disabled" : ""}>קריאה</button>
+        <button class="btn sm" data-dmanage="${d.id}">ניהול ›</button>
+        <button class="btn sm ghost" data-dedit="${d.id}">עריכה</button>
+        <button class="btn sm ghost danger" data-ddel="${d.id}">מחיקה</button>
+      </div></div>`;
+  }).join("")}</div>`;
+}
+$("#devWrap").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const id = b.dataset.dcollect || b.dataset.dmanage || b.dataset.dedit || b.dataset.ddel;
+  const d = state.devices.find(x => x.id === id); if (!d) return;
+  if (b.dataset.dcollect) collect(id);
+  else if (b.dataset.dmanage) openDrawer({ kind: null, ip: d.ip, name: d.name, type: d.kind === "mikrotik" ? "MikroTik" : "ציוד רשת", macs: [], flags: [], foundAt: [], errors: [] });
+  else if (b.dataset.dedit) openDevDialog(d);
+  else if (b.dataset.ddel && await confirmBox("למחוק את הציוד?", `${d.name} (${d.ip}) יוסר מהרשימה יחד עם הסיסמה השמורה שלו.`, "מחיקה")) {
+    await api("device-delete", { id }); loadDevices(); toast("הציוד נמחק");
+  }
+});
+
+/* ---------------- security check ---------------- */
+const SEV = { high: "גבוה", medium: "בינוני", info: "מידע" };
+const PC_TYPES = ["מחשב", "שרת"];
+function auditFindings() {
+  const out = [], res = state.scan?.results || [];
+  const byIp = Object.fromEntries(res.filter(r => r.ip).map(r => [r.ip, r]));
+  const who = ip => `${byIp[ip]?.name ? esc(byIp[ip].name) + " " : ""}<span class="ltr mono">${esc(ip)}</span>`;
+  res.filter(r => r.kind === "conflict" || r.kind === "taken").forEach(r =>
+    out.push({ sev: "high", ip: r.ip, what: "התנגשות IP", fix: "נתקו את אחד ההתקנים והגדירו לו כתובת פנויה. התנגשות גורמת לניתוקים לסירוגין." }));
+  for (const h of state.audit?.hosts || []) {
+    const o = new Set(h.open), t = byIp[h.ip]?.type || "";
+    if (o.has(23)) out.push({ sev: "high", ip: h.ip, what: "Telnet פתוח (פורט 23): ניהול לא מוצפן", fix: "כבו Telnet והשתמשו ב-SSH. סיסמאות עוברות ב-Telnet כטקסט גלוי." });
+    if (o.has(5900)) out.push({ sev: "high", ip: h.ip, what: "VNC פתוח (פורט 5900)", fix: "סגרו VNC, או הגבילו לכתובות מורשות עם סיסמה חזקה." });
+    if (o.has(21)) out.push({ sev: "medium", ip: h.ip, what: "FTP פתוח (פורט 21): העברת קבצים לא מוצפנת", fix: "כבו FTP אם לא בשימוש, או עברו ל-SFTP." });
+    if ((o.has(80) || o.has(8080)) && !o.has(443) && !o.has(8443)) out.push({ sev: "medium", ip: h.ip, what: "ממשק ניהול ללא HTTPS", fix: "הפעילו HTTPS בהתקן ובטלו גישת HTTP לניהול." });
+    if (o.has(3389)) out.push({ sev: "medium", ip: h.ip, what: "שולחן עבודה מרוחק פתוח (RDP)", fix: "ודאו NLA, סיסמה חזקה ושהפורט לא חשוף לאינטרנט." });
+    if (o.has(445) && !PC_TYPES.includes(t) && byIp[h.ip]?.kind !== "self") out.push({ sev: "medium", ip: h.ip, what: "שיתוף קבצים (SMB) פתוח", fix: "בדקו אם נדרש. בהתקן שאינו מחשב, כבו SMB." });
+    if (o.has(1883)) out.push({ sev: "medium", ip: h.ip, what: "MQTT ללא הצפנה (פורט 1883)", fix: "עברו ל-MQTT over TLS (8883) עם אימות." });
+    if (o.has(502)) out.push({ sev: "medium", ip: h.ip, what: "Modbus/TCP פתוח: פרוטוקול ללא אימות", fix: "הפרידו בקרים ל-VLAN נפרד והגבילו גישה בחומת אש." });
+    if (o.has(554)) out.push({ sev: "info", ip: h.ip, what: "RTSP (וידאו) פתוח", fix: "ודאו שהזרם דורש סיסמה, ושהמצלמה לא חשופה לאינטרנט." });
+  }
+  const unk = res.filter(r => r.kind === "unknown");
+  if (unk.length) out.push({ sev: "medium", ip: "", what: `${unk.length} התקנים לא מוכרים ברשת`, fix: "זהו כל התקן והוסיפו אותו לתוכנית, או נתקו אותו." });
+  const types = new Set(res.filter(r => r.via === "local" && r.type).map(r => r.type));
+  if (types.size >= 3 && !(state.settings.extraSubnets || []).length && !state.devices.length)
+    out.push({ sev: "info", ip: "", what: "כל סוגי ההתקנים באותה רשת", fix: "מומלץ להפריד ל-VLANs (מצלמות, בקרים ורכזות, מחשבים) ולהגביל את המעבר ביניהן." });
+  const order = { high: 0, medium: 1, info: 2 };
+  return out.sort((a, b) => order[a.sev] - order[b.sev]).map(f => ({ ...f, who: f.ip ? who(f.ip) : "כל הרשת" }));
+}
+function renderSecurity() {
+  const w = $("#secWrap"); if (!w) return;
+  if (!state.audit) {
+    w.innerHTML = `<div class="empty">
+      <div class="art"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+      <h3>בדיקת אבטחה</h3>
+      <p>בודקת בכל התקן שנמצא בסריקה פורטים מסוכנים: ניהול לא מוצפן (Telnet, HTTP), VNC, FTP, SMB, Modbus ועוד,<br>ומוסיפה ממצאים מהסריקה: התנגשויות והתקנים לא מוכרים.</p>
+      <button class="btn primary" onclick="document.getElementById('btnAudit').click()">הרצת בדיקת אבטחה</button></div>`;
+    return;
+  }
+  const f = auditFindings(), c = { high: 0, medium: 0, info: 0 };
+  f.forEach(x => c[x.sev]++);
+  w.innerHTML = `<div class="sev-row">${["high", "medium", "info"].map(k => `<div class="sev t-${k}"><b>${c[k]}</b>חומרה ${SEV[k]}</div>`).join("")}</div>
+    <div class="table-wrap" style="margin-top:12px">${f.length ? `<table><thead><tr><th>חומרה</th><th>התקן</th><th>ממצא</th><th>מה לעשות</th></tr></thead><tbody>
+    ${f.map(x => `<tr><td><span class="pill t-${x.sev}">${SEV[x.sev]}</span></td><td>${x.who}</td><td>${esc(x.what)}</td><td class="fix">${esc(x.fix)}</td></tr>`).join("")}
+    </tbody></table>` : `<div class="empty"><h3>✓ לא נמצאו ממצאים</h3><p>נבדקו ${state.audit.hosts.length} התקנים · ${esc(state.audit.at)}</p></div>`}</div>`;
+}
+$("#btnAudit").onclick = async () => {
+  if (!state.scan) { toast("סרקו קודם את הרשת"); return; }
+  setBusy(true);
+  try {
+    const r = await api("audit");
+    if (r.error === "noScan") { toast("סרקו קודם את הרשת"); return; }
+    state.audit = r; renderSecurity();
+    toast(`בדיקת האבטחה הסתיימה · ${auditFindings().length} ממצאים`, "ok");
+  } catch (e) { toast(e.message, "conflict"); }
+  finally { setBusy(false); }
+};
+$("#btnAuditAi").onclick = () => { setTab("ai"); askAi("נתח את ממצאי בדיקת האבטחה: מה הסיכונים העיקריים, מה לתקן קודם, ואיך בדיוק (פקודות או מסכים) לתקן כל ממצא.", true); };
+
+/* ---------------- AI assistant ---------------- */
+function md(src) {
+  const lines = String(src || "").replace(/\r/g, "").split("\n");
+  const inline = t => esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  const cells = l => l.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+  let html = "", i = 0;
+  while (i < lines.length) {
+    const l = lines[i]; let m;
+    if (/^\s*```/.test(l)) {
+      const code = []; i++;
+      while (i < lines.length && !/^\s*```/.test(lines[i])) code.push(lines[i++]);
+      i++; html += `<pre dir="ltr"><code>${esc(code.join("\n"))}</code></pre>`; continue;
+    }
+    if ((m = l.match(/^(#{1,4})\s+(.*)/))) { const n = Math.min(m[1].length + 2, 5); html += `<h${n}>${inline(m[2])}</h${n}>`; i++; continue; }
+    if (/^\s*\|.*\|\s*$/.test(l) && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1] || "")) {
+      const head = cells(l); i += 2; const rows = [];
+      while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(cells(lines[i++]));
+      html += `<table><thead><tr>${head.map(h => `<th>${inline(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+      continue;
+    }
+    if (/^\s*[-*•]\s+/.test(l) || /^\s*\d+[.)]\s+/.test(l)) {
+      const ordered = /^\s*\d+[.)]\s+/.test(l), items = [];
+      while (i < lines.length && (ordered ? /^\s*\d+[.)]\s+/ : /^\s*[-*•]\s+/).test(lines[i])) items.push(lines[i++].replace(/^\s*([-*•]|\d+[.)])\s+/, ""));
+      html += `<${ordered ? "ol" : "ul"}>${items.map(x => `<li>${inline(x)}</li>`).join("")}</${ordered ? "ol" : "ul"}>`; continue;
+    }
+    if (/^\s*(---|\*\*\*)\s*$/.test(l)) { html += "<hr>"; i++; continue; }
+    if (!l.trim()) { i++; continue; }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !/^\s*(```|#{1,4}\s|[-*•]\s|\d+[.)]\s|\|)/.test(lines[i])) para.push(inline(lines[i++]));
+    if (!para.length) para.push(inline(lines[i++]));
+    html += `<p>${para.join("<br>")}</p>`;
+  }
+  return html;
+}
+const QUICK = [
+  ["ניתוח מלא של הרשת", "נתח את הרשת: מה המצב, מה הבעיות הדחופות, ומה לעשות קודם."],
+  ["תוכנית הקשחת אבטחה", "בדוק את אבטחת הרשת והצע תוכנית הקשחה מסודרת לפי סדר עדיפויות, כולל מדיניות סיסמאות."],
+  ["חלוקה ל-VLANs", "הצע חלוקה של הרשת ל-VLANs לפי סוגי ההתקנים, כולל טווחי כתובות וחוקי מעבר ביניהם."],
+  ["דוח ללקוח", "הכן דוח מסודר ללקוח על מצב הרשת: סיכום, ממצאים, המלצות. בשפה לא טכנית."],
+];
+function renderAi() {
+  const st = state.settings, log = $("#aiLog");
+  const ready = st.hasKey && st.aiConsent;
+  if (!ready) {
+    log.innerHTML = `<div class="empty">
+      <div class="art"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/></svg></div>
+      <h3>עוזר AI לניתוח הרשת</h3>
+      <p>Claude מנתח את תוצאות הסריקה, הציוד ובדיקת האבטחה, מסביר בעברית מה קורה ומה לתקן,<br>ומכין פקודות לנתבים ולמתגים לביצוע שלכם. נדרש מפתח API של Anthropic ואישור שליחת נתונים.</p>
+      <button class="btn primary" onclick="openSettings()">הגדרת העוזר</button></div>`;
+    $("#aiQuick").innerHTML = ""; $("#aiNote").textContent = ""; $("#aiText").disabled = $("#aiSend").disabled = true;
+    return;
+  }
+  $("#aiText").disabled = $("#aiSend").disabled = state.ai.busy;
+  log.innerHTML = (state.ai.log.length ? "" : `<div class="empty" style="padding:30px 10px"><h3>במה לעזור?</h3><p>בחרו נושא למטה או כתבו שאלה. ${state.scan ? "" : "מומלץ לסרוק קודם את הרשת."}</p></div>`) +
+    state.ai.log.map(m => m.role === "user" ? `<div class="msg user">${esc(m.text)}</div>`
+      : m.role === "err" ? `<div class="msg err">${esc(m.text)}</div>`
+      : `<div class="msg bot">${md(m.text)}${m.meta ? `<div class="meta">${esc(m.meta)}</div>` : ""}</div>`).join("") +
+    (state.ai.busy ? `<div class="msg bot thinking"><span class="spinner"></span> Claude מנתח את הנתונים… (עד דקה או שתיים)</div>` : "");
+  log.scrollTop = log.scrollHeight;
+  $("#aiQuick").innerHTML = QUICK.map(([t, q]) => `<button class="chip" data-q="${esc(q)}" ${state.ai.busy ? "disabled" : ""}>${t}</button>`).join("");
+  $("#aiNote").textContent = "נשלחים ל-Claude: תוצאות הסריקה, תוכנית הכתובות, טבלאות מהציוד ובדיקת האבטחה. סיסמאות ומפתחות לא נשלחים. לפני ביצוע פקודות שהעוזר מציע, בדקו אותן וגבו את ההגדרות.";
+}
+async function askAi(q, withData) {
+  q = (q || "").trim(); if (!q || state.ai.busy) return;
+  if (!(state.settings.hasKey && state.settings.aiConsent)) { openSettings(); return; }
+  state.ai.log.push({ role: "user", text: q }); state.ai.busy = true; renderAi();
+  try {
+    const r = await api("ai", { message: q, withData: !!withData || !state.ai.started, reset: !state.ai.started });
+    if (r.error) {
+      const ERR = { noKey: "לא הוגדר מפתח API.", noConsent: "לא אושרה שליחת נתונים.", network: "אין חיבור ל-Claude (בדקו אינטרנט / Proxy).",
+        refusal: "Claude סירב לבקשה הזו.", api: `שגיאה מ-Claude (${r.status}).` };
+      state.ai.log.push({ role: "err", text: (ERR[r.error] || r.error) + (r.detail ? " " + r.detail : "") });
+    } else {
+      state.ai.started = true;
+      state.ai.log.push({ role: "bot", text: r.text, meta: `${r.model} · ${r.usage.input.toLocaleString()} טוקנים נשלחו · ${r.usage.output.toLocaleString()} התקבלו` });
+    }
+  } catch (e) { state.ai.log.push({ role: "err", text: e.message }); }
+  finally { state.ai.busy = false; renderAi(); }
+}
+window.openSettings = openSettings;
+$("#aiQuick").onclick = e => { const c = e.target.closest("[data-q]"); if (c) askAi(c.dataset.q, true); };
+$("#aiSend").onclick = () => { const t = $("#aiText"); askAi(t.value); t.value = ""; };
+$("#aiText").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#aiSend").click(); } });
+$("#btnAiNew").onclick = () => { state.ai = { log: [], busy: false, started: false }; renderAi(); };
+$("#btnAi").onclick = () => setTab("ai");
 
 /* ---------------- lifecycle ---------------- */
 setInterval(() => api("ping").catch(() => {}), 30000);

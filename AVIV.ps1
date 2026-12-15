@@ -1,8 +1,13 @@
-﻿﻿# AVIV - IP management: address plan, scan, ping, conflict detection, set IP, device access.
+﻿# AVIV - IP management: address plan, scan, ping, conflict detection, set IP, device access.
 # Windows PowerShell 5.1+, no installation. Start with AVIV.bat.
 # This script is the engine: it serves AVIV.html on a private localhost port and opens it
 # as an app window (Microsoft Edge / Chrome in app mode). It exits when the window closes.
 # Keep this file saved as UTF-8 with BOM (it contains Hebrew dialog text).
+#
+# Network equipment (routers / switches) is read with SNMP v2c or the MikroTik REST API, to see
+# hosts on other VLANs. Their passwords are kept in aviv_devices.json, encrypted with Windows DPAPI
+# (readable only by this Windows user on this PC). The optional AI assistant sends scan data, never
+# passwords, to the Claude API; its API key is stored the same way in aviv_settings.json.
 
 $ErrorActionPreference = "Stop"
 
@@ -11,7 +16,12 @@ Add-Type -AssemblyName System.Drawing
 
 Add-Type @"
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Net;
+using System.Net.Security;
+using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
@@ -80,6 +90,17 @@ public static class AvivNet {
         }
     }
 
+    // Every (ip, port) pair in parallel; result[i * ports.Length + j] = ips[i] has ports[j] open.
+    public static bool[] PortsMany(string[] ips, int[] ports, int timeout) {
+        EnsureThreads();
+        int n = ips.Length * ports.Length;
+        bool[] res = new bool[n];
+        ParallelOptions o = new ParallelOptions();
+        o.MaxDegreeOfParallelism = 96;
+        Parallel.For(0, n, o, k => { res[k] = TcpOpen(ips[k / ports.Length], ports[k % ports.Length], timeout); });
+        return res;
+    }
+
     public static bool[] Ports(string ip, int[] ports, int timeout) {
         EnsureThreads();
         bool[] res = new bool[ports.Length];
@@ -87,7 +108,231 @@ public static class AvivNet {
         return res;
     }
 }
+
+public class SnmpVar {
+    public string Oid;
+    public byte Type;
+    public byte[] Raw;
+    public long Num;
+    public string Text;
+}
+
+// Minimal SNMP v2c client: GET and GETBULK walks over UDP 161.
+public static class AvivSnmp {
+    static int reqId = new Random().Next(1, 1 << 28);
+
+    static void WriteLen(List<byte> b, int len) {
+        if (len < 0x80) b.Add((byte)len);
+        else if (len < 0x100) { b.Add(0x81); b.Add((byte)len); }
+        else { b.Add(0x82); b.Add((byte)(len >> 8)); b.Add((byte)(len & 0xFF)); }
+    }
+    static byte[] Tlv(byte tag, byte[] val) {
+        List<byte> b = new List<byte>();
+        b.Add(tag); WriteLen(b, val.Length); b.AddRange(val);
+        return b.ToArray();
+    }
+    static byte[] Cat(params byte[][] parts) {
+        List<byte> b = new List<byte>();
+        foreach (byte[] p in parts) b.AddRange(p);
+        return b.ToArray();
+    }
+    static byte[] Int(long v) {
+        List<byte> bytes = new List<byte>();
+        while (true) {
+            bytes.Insert(0, (byte)(v & 0xFF));
+            v >>= 8;
+            if ((v == 0 && (bytes[0] & 0x80) == 0) || (v == -1 && (bytes[0] & 0x80) != 0)) break;
+        }
+        return Tlv(0x02, bytes.ToArray());
+    }
+    static byte[] OidBytes(string oid) {
+        string[] parts = oid.Split('.');
+        List<byte> b = new List<byte>();
+        b.Add((byte)(int.Parse(parts[0]) * 40 + int.Parse(parts[1])));
+        for (int i = 2; i < parts.Length; i++) {
+            uint v = uint.Parse(parts[i]);
+            List<byte> tmp = new List<byte>();
+            tmp.Add((byte)(v & 0x7F));
+            v >>= 7;
+            while (v > 0) { tmp.Insert(0, (byte)((v & 0x7F) | 0x80)); v >>= 7; }
+            b.AddRange(tmp);
+        }
+        return Tlv(0x06, b.ToArray());
+    }
+    static byte[] Build(string community, byte pdu, string oid, int id, int a, int b) {
+        byte[] vb = Tlv(0x30, Tlv(0x30, Cat(OidBytes(oid), new byte[] { 0x05, 0x00 })));
+        byte[] body = Tlv(pdu, Cat(Int(id), Int(a), Int(b), vb));
+        return Tlv(0x30, Cat(Int(1), Tlv(0x04, Encoding.ASCII.GetBytes(community)), body));
+    }
+
+    static int ReadLen(byte[] d, ref int p) {
+        int l = d[p++];
+        if ((l & 0x80) == 0) return l;
+        int n = l & 0x7F;
+        l = 0;
+        for (int i = 0; i < n; i++) l = (l << 8) | d[p++];
+        return l;
+    }
+    static byte ReadTlv(byte[] d, ref int p, out int start, out int len) {
+        byte t = d[p++];
+        len = ReadLen(d, ref p);
+        start = p;
+        p += len;
+        return t;
+    }
+    static long ReadInt(byte[] d, int s, int l, bool signed) {
+        long v = (signed && l > 0 && (d[s] & 0x80) != 0) ? -1 : 0;
+        for (int i = s; i < s + l; i++) v = (v << 8) | d[i];
+        return v;
+    }
+    static string DecodeOid(byte[] d, int s, int len) {
+        StringBuilder sb = new StringBuilder();
+        int first = d[s];
+        int a = first < 80 ? first / 40 : 2;
+        sb.Append(a).Append('.').Append(first - a * 40);
+        ulong v = 0;
+        for (int i = s + 1; i < s + len; i++) {
+            v = (v << 7) | (uint)(d[i] & 0x7F);
+            if ((d[i] & 0x80) == 0) { sb.Append('.').Append(v); v = 0; }
+        }
+        return sb.ToString();
+    }
+    static string Printable(byte[] raw) {
+        foreach (byte c in raw) if (c != 9 && c != 10 && c != 13 && (c < 32 || c > 126)) return null;
+        return Encoding.ASCII.GetString(raw);
+    }
+
+    static List<SnmpVar> Parse(byte[] d, int expectId) {
+        int p = 0, s, l;
+        ReadTlv(d, ref p, out s, out l); p = s;          // message
+        ReadTlv(d, ref p, out s, out l);                 // version
+        ReadTlv(d, ref p, out s, out l);                 // community
+        ReadTlv(d, ref p, out s, out l); p = s;          // response PDU
+        ReadTlv(d, ref p, out s, out l); long id = ReadInt(d, s, l, true);
+        ReadTlv(d, ref p, out s, out l); long err = ReadInt(d, s, l, true);
+        ReadTlv(d, ref p, out s, out l);                 // error index
+        if (id != expectId) return null;
+        if (err != 0) throw new Exception("SNMP error-status " + err);
+        ReadTlv(d, ref p, out s, out l);
+        int end = s + l;
+        p = s;
+        List<SnmpVar> list = new List<SnmpVar>();
+        while (p < end) {
+            int vs, vl, os, ol, xs, xl;
+            ReadTlv(d, ref p, out vs, out vl);
+            int q = vs;
+            ReadTlv(d, ref q, out os, out ol);
+            byte t = ReadTlv(d, ref q, out xs, out xl);
+            SnmpVar v = new SnmpVar();
+            v.Oid = DecodeOid(d, os, ol);
+            v.Type = t;
+            v.Raw = new byte[xl];
+            Array.Copy(d, xs, v.Raw, 0, xl);
+            if (t == 0x02) v.Num = ReadInt(d, xs, xl, true);
+            else if (t == 0x41 || t == 0x42 || t == 0x43 || t == 0x46) v.Num = ReadInt(d, xs, xl, false);
+            else if (t == 0x04) v.Text = Printable(v.Raw);
+            else if (t == 0x40 && xl == 4) v.Text = v.Raw[0] + "." + v.Raw[1] + "." + v.Raw[2] + "." + v.Raw[3];
+            else if (t == 0x06) v.Text = DecodeOid(d, xs, xl);
+            list.Add(v);
+        }
+        return list;
+    }
+
+    static List<SnmpVar> Request(UdpClient udp, byte[] req, int id) {
+        for (int attempt = 0; attempt < 3; attempt++) {
+            udp.Send(req, req.Length);
+            DateTime until = DateTime.UtcNow.AddMilliseconds(udp.Client.ReceiveTimeout);
+            while (DateTime.UtcNow < until) {
+                try {
+                    IPEndPoint ep = null;
+                    byte[] resp = udp.Receive(ref ep);
+                    List<SnmpVar> vars = Parse(resp, id);
+                    if (vars != null) return vars;
+                } catch (SocketException) { break; }
+            }
+        }
+        return null;
+    }
+
+    public static SnmpVar Get(string host, string community, string oid, int timeout) {
+        using (UdpClient udp = new UdpClient()) {
+            udp.Client.ReceiveTimeout = timeout;
+            udp.Connect(host, 161);
+            int id = Interlocked.Increment(ref reqId);
+            List<SnmpVar> vars = Request(udp, Build(community, 0xA0, oid, id, 0, 0), id);
+            if (vars == null) throw new TimeoutException("אין תשובת SNMP מ-" + host + " (בדקו כתובת, community ושהשירות מופעל)");
+            if (vars.Count == 0 || vars[0].Type >= 0x80) return null;
+            return vars[0];
+        }
+    }
+
+    public static List<SnmpVar> Walk(string host, string community, string root, int timeout, int maxRows) {
+        List<SnmpVar> res = new List<SnmpVar>();
+        using (UdpClient udp = new UdpClient()) {
+            udp.Client.ReceiveTimeout = timeout;
+            udp.Connect(host, 161);
+            string cur = root;
+            while (res.Count < maxRows) {
+                int id = Interlocked.Increment(ref reqId);
+                List<SnmpVar> vars = Request(udp, Build(community, 0xA5, cur, id, 0, 30), id);
+                if (vars == null) throw new TimeoutException("אין תשובת SNMP מ-" + host);
+                bool done = vars.Count == 0;
+                foreach (SnmpVar v in vars) {
+                    if (v.Type >= 0x80 || !v.Oid.StartsWith(root + ".") || v.Oid == cur) { done = true; break; }
+                    res.Add(v);
+                    cur = v.Oid;
+                }
+                if (done) break;
+            }
+        }
+        return res;
+    }
+}
+
+// Accept self-signed HTTPS certificates only for network equipment the user added.
+public static class AvivTls {
+    static HashSet<string> hosts = new HashSet<string>();
+    static bool installed;
+    public static void Allow(string host) {
+        lock (hosts) { hosts.Add(host); }
+        if (!installed) { installed = true; ServicePointManager.ServerCertificateValidationCallback = Check; }
+    }
+    static bool Check(object sender, X509Certificate cert, X509Chain chain, SslPolicyErrors errors) {
+        if (errors == SslPolicyErrors.None) return true;
+        HttpWebRequest req = sender as HttpWebRequest;
+        if (req == null) return false;
+        lock (hosts) { return hosts.Contains(req.RequestUri.Host); }
+    }
+}
+
+// HTTP with UTF-8 bodies (Windows PowerShell 5.1 mis-decodes JSON without a charset).
+public static class AvivHttp {
+    public static string[] Send(string method, string url, string body, string[] headers, string user, string pass, int timeoutMs) {
+        HttpWebRequest req = (HttpWebRequest)WebRequest.Create(url);
+        req.Method = method;
+        req.Timeout = timeoutMs;
+        req.ReadWriteTimeout = timeoutMs;
+        req.Accept = "application/json";
+        if (user != null) req.Headers["Authorization"] = "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes(user + ":" + pass));
+        for (int i = 0; i + 1 < headers.Length; i += 2) req.Headers[headers[i]] = headers[i + 1];
+        if (body != null) {
+            req.ContentType = "application/json";
+            byte[] b = Encoding.UTF8.GetBytes(body);
+            req.ContentLength = b.Length;
+            using (Stream s = req.GetRequestStream()) s.Write(b, 0, b.Length);
+        }
+        HttpWebResponse res;
+        try { res = (HttpWebResponse)req.GetResponse(); }
+        catch (WebException ex) { res = ex.Response as HttpWebResponse; if (res == null) throw; }
+        using (res)
+        using (StreamReader sr = new StreamReader(res.GetResponseStream(), Encoding.UTF8)) {
+            return new string[] { ((int)res.StatusCode).ToString(), sr.ReadToEnd() };
+        }
+    }
+}
 "@
+Add-Type -AssemblyName System.Security
+[Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
 
 $Root        = $PSScriptRoot
 $PlanFile    = Join-Path $Root "aviv_plan.csv"
@@ -96,6 +341,15 @@ $FreeIpStart = 10          # automatic allocation starts at x.x.x.10
 $IsAdmin     = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
                    [Security.Principal.WindowsBuiltInRole]::Administrator)
 $script:LastSeen = @{}
+$SettingsFile = Join-Path $Root "aviv_settings.json"
+$DevicesFile  = Join-Path $Root "aviv_devices.json"
+$script:DeviceData = @{}       # device id -> last collected tables
+$script:LastScan = $null       # last scan output, for the AI assistant
+$script:LastAudit = $null      # last security check, for the AI assistant
+$script:AiMessages = $null     # AI conversation, kept exactly as the API returned it
+
+$AiModel = "claude-opus-5-5"
+$AuditPorts = @(21, 22, 23, 80, 443, 445, 554, 3389, 5900, 8080, 8443, 1883, 502)
 
 # Management ports probed for the device panel: port -> service
 $MgmtPorts = [ordered]@{
@@ -248,7 +502,8 @@ $KindOrder = @{ conflict = 0; taken = 1; planErr = 2; wrongIp = 3; offline = 4; 
 
 function New-Result([string]$kind, [string]$ip, [string]$name, $macs, $rtt) {
     [ordered]@{ kind = $kind; ip = $ip; name = $name; type = ""; macs = @($macs | Where-Object { $_ }); rtt = $rtt
-                foundAt = @(); takenBy = ""; errors = @(); flags = @(); planIndex = -1 }
+                foundAt = @(); takenBy = ""; errors = @(); flags = @(); planIndex = -1
+                vlan = $null; port = ""; sw = ""; via = "" }
 }
 
 function Invoke-Scan([int]$adapterIndex, $planIn) {
@@ -286,6 +541,13 @@ function Invoke-Scan([int]$adapterIndex, $planIn) {
     $targets = New-Object System.Collections.Generic.List[string]
     $targets.AddRange([string[]]$local)
     foreach ($p in $plan) { if ($p.ip -and (Test-IPv4 $p.ip) -and -not $localSet.Contains($p.ip) -and -not $targets.Contains($p.ip)) { $targets.Add($p.ip) } }
+    # Other subnets / VLANs from the settings: reachable only through a router, so ping only (no MAC).
+    $extra = @((Get-Settings).extraSubnets)
+    $targetSet = New-Object 'System.Collections.Generic.HashSet[string]' (, [string[]]$targets.ToArray())
+    foreach ($c in $extra) {
+        $parts = "$c".Split('/')
+        foreach ($h in @(Get-SubnetHosts $parts[0] ([int]$parts[1]))) { if ($targetSet.Add($h)) { $targets.Add($h) } }
+    }
     $arpFlags = [bool[]]@($targets | ForEach-Object { $localSet.Contains($_) })
 
     $seen = @{}
@@ -293,7 +555,8 @@ function Invoke-Scan([int]$adapterIndex, $planIn) {
         if ($h.Alive -or $h.Mac) {
             $set = New-Object 'System.Collections.Generic.HashSet[string]'
             if ($h.Mac) { [void]$set.Add($h.Mac) }
-            $seen[$h.Ip] = @{ Alive = $h.Alive; Rtt = $(if ($h.Alive) { [int]$h.Rtt } else { $null }); Macs = $set }
+            $seen[$h.Ip] = @{ Alive = $h.Alive; Rtt = $(if ($h.Alive) { [int]$h.Rtt } else { $null }); Macs = $set
+                              Via = $(if ($localSet.Contains($h.Ip)) { "local" } else { "ping" }) }
         }
     }
 
@@ -315,6 +578,26 @@ function Invoke-Scan([int]$adapterIndex, $planIn) {
 
     $dupSelf = @(Get-NetIPAddress -InterfaceIndex $cfg.InterfaceIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue |
         Where-Object AddressState -eq "Duplicate").Count -gt 0
+
+    # ---- network equipment: ARP tables show hosts on other VLANs (with MAC), MAC tables show VLAN and port
+    $macInfo = @{}
+    foreach ($d in Get-DeviceList) {
+        $data = Invoke-CollectDevice $d
+        if (-not $data.ok) { continue }
+        foreach ($e in @($data.arp)) {
+            if ($localSet.Contains($e.ip) -or $e.ip -eq $ownIp) { continue }   # the local segment is already measured directly
+            if (-not $seen[$e.ip]) {
+                $seen[$e.ip] = @{ Alive = $false; Rtt = $null; Macs = (New-Object 'System.Collections.Generic.HashSet[string]'); Via = "router" }
+            }
+            [void]$seen[$e.ip].Macs.Add($e.mac)
+            if ($seen[$e.ip].Via -eq "ping") { $seen[$e.ip].Via = "router" }
+        }
+        foreach ($e in @($data.fdb)) {
+            if (-not $macInfo[$e.mac] -or ($null -eq $macInfo[$e.mac].vlan -and $null -ne $e.vlan)) {
+                $macInfo[$e.mac] = @{ vlan = $e.vlan; port = $e.port; sw = $d.name }
+            }
+        }
+    }
 
     $macAt = @{}
     foreach ($ip in $seen.Keys) { foreach ($m in $seen[$ip].Macs) { if (-not $macAt[$m]) { $macAt[$m] = @() }; $macAt[$m] += $ip } }
@@ -387,15 +670,34 @@ function Invoke-Scan([int]$adapterIndex, $planIn) {
         $results.Add($r)
     }
 
+    foreach ($r in $results) {
+        if ($r.ip -and $seen[$r.ip]) {
+            $r.via = $seen[$r.ip].Via
+            if ($r.via -eq "router") { $r.flags += "viaRouter" }
+            elseif ($r.via -eq "ping" -and $r.kind -in @("unknown", "ok") -and "remote" -notin $r.flags) { $r.flags += "remote" }
+        }
+        foreach ($m in @($r.macs)) {
+            $mi = $macInfo[$m]
+            if ($mi) { $r.vlan = $mi.vlan; $r.port = $mi.port; $r.sw = $mi.sw; break }
+        }
+    }
+
     $script:LastSeen = $seen
     $sorted = $results | Sort-Object @{ e = { $KindOrder[$_.kind] } }, @{ e = { if (Test-IPv4 $_.ip) { ConvertTo-UInt32 $_.ip } else { [uint32]::MaxValue } } }
-    return [ordered]@{
+    $out = [ordered]@{
         results = @($sorted)
+        adapter = $adapterIndex
+        extraSubnets = $extra
+        equipment = @(foreach ($d in Get-DeviceList) { $x = $script:DeviceData[$d.id]; [ordered]@{ name = $d.name; ok = [bool]$x.ok; error = [string]$x.error } })
         scanned = $targets.Count
         alive   = $seen.Count
         at      = (Get-Date).ToString("HH:mm:ss")
         subnet  = "{0}/{1}" -f (ConvertFrom-UInt32 ([uint32]((ConvertTo-UInt32 $ownIp) -band (Get-MaskUInt ([Math]::Max($own.PrefixLength, 24)))))), [Math]::Max($own.PrefixLength, 24)
     }
+    $script:LastScan = $out
+    $script:LastPlan = @($planIn | Where-Object { "$($_.name)$($_.ip)$($_.mac)".Trim() })
+    $script:LastAudit = $null
+    return $out
 }
 
 # ---------------------------------------------------- Free IP assign ----
@@ -552,6 +854,337 @@ function Invoke-Elevate($b) {
     return @{ ok = $true }
 }
 
+# ------------------------------------------------ Secrets & settings ----
+
+function Protect-Secret([string]$text) {
+    if (-not $text) { return "" }
+    $bytes = [Text.Encoding]::UTF8.GetBytes($text)
+    return [Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect($bytes, $null, "CurrentUser"))
+}
+
+function Unprotect-Secret([string]$blob) {
+    if (-not $blob) { return "" }
+    try {
+        return [Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String($blob), $null, "CurrentUser"))
+    } catch { return "" }   # encrypted by another Windows user or PC
+}
+
+function Get-Settings {
+    $s = [ordered]@{ extraSubnets = @(); aiKey = ""; aiConsent = $false }
+    if (Test-Path -LiteralPath $SettingsFile) {
+        try {
+            $j = [IO.File]::ReadAllText($SettingsFile) | ConvertFrom-Json
+            if ($j.extraSubnets) { $s.extraSubnets = @($j.extraSubnets) }
+            if ($j.aiKey) { $s.aiKey = [string]$j.aiKey }
+            $s.aiConsent = [bool]$j.aiConsent
+        } catch { }
+    }
+    return $s
+}
+
+function Save-SettingsFile($s) {
+    [IO.File]::WriteAllText($SettingsFile, (ConvertTo-Json -InputObject $s -Depth 5), (New-Object System.Text.UTF8Encoding($false)))
+}
+
+function Test-Cidr([string]$c) {
+    if ($c -notmatch '^(\d{1,3}(\.\d{1,3}){3})/(\d{1,2})$') { return $false }
+    return (Test-IPv4 $Matches[1]) -and [int]$Matches[3] -ge 16 -and [int]$Matches[3] -le 30
+}
+
+function Get-PublicSettings {
+    $s = Get-Settings
+    return [ordered]@{ extraSubnets = @($s.extraSubnets); aiConsent = $s.aiConsent; hasKey = [bool](Unprotect-Secret $s.aiKey); model = $AiModel }
+}
+
+function Invoke-SaveSettings($b) {
+    $s = Get-Settings
+    $subs = @(@($b.extraSubnets) | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+    $bad = @($subs | Where-Object { -not (Test-Cidr $_) })
+    if ($bad) { return @{ ok = $false; error = "badSubnet"; detail = ($bad -join ", ") } }
+    $s.extraSubnets = $subs
+    $s.aiConsent = [bool]$b.aiConsent
+    if ($b.clearKey) { $s.aiKey = "" }
+    elseif ("$($b.aiKey)".Trim()) { $s.aiKey = Protect-Secret "$($b.aiKey)".Trim() }
+    Save-SettingsFile $s
+    return [ordered]@{ ok = $true; settings = (Get-PublicSettings) }
+}
+
+# --------------------------------------------- Network equipment ----
+
+function Get-DeviceList {
+    if (-not (Test-Path -LiteralPath $DevicesFile)) { return @() }
+    try { return @([IO.File]::ReadAllText($DevicesFile) | ConvertFrom-Json) } catch { return @() }
+}
+
+function Save-DeviceList($list) {
+    $json = ConvertTo-Json -InputObject @($list) -Depth 5
+    [IO.File]::WriteAllText($DevicesFile, $json, (New-Object System.Text.UTF8Encoding($false)))
+}
+
+function Get-PublicDevices {
+    foreach ($d in Get-DeviceList) {
+        $data = $script:DeviceData[$d.id]
+        [ordered]@{
+            id = $d.id; name = $d.name; ip = $d.ip; kind = $d.kind; user = $d.user; https = [bool]$d.https
+            hasSecret = [bool]$d.secret
+            info = $(if ($data) { [ordered]@{ ok = $data.ok; error = $data.error; sysName = $data.sysName; descr = $data.descr; at = $data.at
+                                              arp = @($data.arp).Count; fdb = @($data.fdb).Count; vlans = @($data.vlans) } } else { $null })
+        }
+    }
+}
+
+function Invoke-SaveDevice($b) {
+    $ip = "$($b.ip)".Trim()
+    if (-not (Test-IPv4 $ip)) { return @{ ok = $false; error = "badIp" } }
+    if ("$($b.kind)" -notin @("snmp", "mikrotik")) { return @{ ok = $false; error = "badKind" } }
+    $list = New-Object System.Collections.ArrayList
+    foreach ($d in Get-DeviceList) { [void]$list.Add($d) }
+    $existing = $list | Where-Object { $_.id -eq $b.id } | Select-Object -First 1
+    $secret = if ("$($b.secret)") { Protect-Secret "$($b.secret)" } elseif ($existing) { [string]$existing.secret } else { "" }
+    $d = [pscustomobject][ordered]@{
+        id = $(if ($existing) { $existing.id } else { [guid]::NewGuid().ToString("N").Substring(0, 10) })
+        name = "$($b.name)".Trim(); ip = $ip; kind = "$($b.kind)"; user = "$($b.user)".Trim(); https = [bool]$b.https; secret = $secret
+    }
+    $at = -1
+    for ($k = 0; $k -lt $list.Count; $k++) { if ($list[$k].id -eq $d.id) { $at = $k } }   # by id: PS objects compare equal
+    if ($at -ge 0) { $list[$at] = $d } else { [void]$list.Add($d) }
+    Save-DeviceList $list
+    return @{ ok = $true; id = $d.id }
+}
+
+function Invoke-DeleteDevice($b) {
+    Save-DeviceList @(Get-DeviceList | Where-Object { $_.id -ne $b.id })
+    $script:DeviceData.Remove("$($b.id)")
+    return @{ ok = $true }
+}
+
+function Get-OidSuffix([string]$oid, [string]$root) { return $oid.Substring($root.Length + 1).Split('.') }
+
+function Format-MacBytes([byte[]]$raw) {
+    if (-not $raw -or $raw.Length -ne 6) { return "" }
+    return [BitConverter]::ToString($raw)
+}
+
+function Read-SnmpDevice($d) {
+    $c = Unprotect-Secret $d.secret
+    if (-not $c) { $c = "public" }
+    $t = 1500
+    $out = [ordered]@{ sysName = ""; descr = ""; arp = @(); fdb = @(); vlans = @() }
+    $v = [AvivSnmp]::Get($d.ip, $c, "1.3.6.1.2.1.1.5.0", $t); if ($v) { $out.sysName = $v.Text }
+    $v = [AvivSnmp]::Get($d.ip, $c, "1.3.6.1.2.1.1.1.0", $t); if ($v) { $out.descr = $v.Text }
+
+    # interface names: ifName, falling back to ifDescr
+    $ifName = @{}
+    foreach ($root in @("1.3.6.1.2.1.31.1.1.1.1", "1.3.6.1.2.1.2.2.1.2")) {
+        foreach ($x in [AvivSnmp]::Walk($d.ip, $c, $root, $t, 2000)) {
+            $k = (Get-OidSuffix $x.Oid $root)[-1]
+            if (-not $ifName[$k] -and $x.Text) { $ifName[$k] = $x.Text }
+        }
+        if ($ifName.Count) { break }
+    }
+
+    # ARP table (ipNetToMediaPhysAddress): index = ifIndex.a.b.c.d
+    $root = "1.3.6.1.2.1.4.22.1.2"
+    $out.arp = @(foreach ($x in [AvivSnmp]::Walk($d.ip, $c, $root, $t, 5000)) {
+        $sfx = Get-OidSuffix $x.Oid $root
+        $mac = Format-MacBytes $x.Raw
+        if ($mac -and $sfx.Count -ge 5) { [ordered]@{ ip = ($sfx[-4..-1] -join "."); mac = $mac; iface = [string]$ifName[$sfx[0]] } }
+    })
+
+    # bridge port -> ifIndex
+    $portIf = @{}
+    $root = "1.3.6.1.2.1.17.1.4.1.2"
+    foreach ($x in [AvivSnmp]::Walk($d.ip, $c, $root, $t, 2000)) { $portIf[(Get-OidSuffix $x.Oid $root)[-1]] = [string]$x.Num }
+
+    # MAC table with VLAN (Q-BRIDGE dot1qTpFdbPort: index = vlan.m1..m6), else plain dot1dTpFdbPort
+    $root = "1.3.6.1.2.1.17.7.1.2.2.1.2"
+    $rows = [AvivSnmp]::Walk($d.ip, $c, $root, $t, 8000)
+    $withVlan = $rows.Count -gt 0
+    if (-not $withVlan) { $root = "1.3.6.1.2.1.17.4.3.1.2"; $rows = [AvivSnmp]::Walk($d.ip, $c, $root, $t, 8000) }
+    $out.fdb = @(foreach ($x in $rows) {
+        $sfx = Get-OidSuffix $x.Oid $root
+        if ($sfx.Count -lt 6) { continue }
+        $mac = ($sfx[-6..-1] | ForEach-Object { ([int]$_).ToString("X2") }) -join "-"
+        $bp = [string]$x.Num
+        $port = if ($portIf[$bp] -and $ifName[$portIf[$bp]]) { $ifName[$portIf[$bp]] } else { "port $bp" }
+        [ordered]@{ mac = $mac; vlan = $(if ($withVlan -and $sfx.Count -ge 7) { [int]$sfx[-7] } else { $null }); port = $port }
+    })
+
+    # VLAN names (dot1qVlanStaticName)
+    $root = "1.3.6.1.2.1.17.7.1.4.3.1.1"
+    $out.vlans = @(foreach ($x in [AvivSnmp]::Walk($d.ip, $c, $root, $t, 4096)) {
+        [ordered]@{ id = [int](Get-OidSuffix $x.Oid $root)[-1]; name = [string]$x.Text }
+    })
+    if (-not $out.vlans.Count) {
+        $out.vlans = @($out.fdb | Where-Object { $null -ne $_.vlan } | ForEach-Object { $_.vlan } | Sort-Object -Unique | ForEach-Object { [ordered]@{ id = $_; name = "" } })
+    }
+    return $out
+}
+
+function Invoke-MikroTik($d, [string]$path) {
+    $scheme = if ($d.https) { "https" } else { "http" }
+    if ($d.https) { [AvivTls]::Allow($d.ip) }
+    $user = if ($d.user) { [string]$d.user } else { "admin" }
+    $r = [AvivHttp]::Send("GET", "${scheme}://$($d.ip)/rest/$path", $null, [string[]]@(), $user, (Unprotect-Secret $d.secret), 8000)
+    if ($r[0] -eq "401") { throw "שם משתמש או סיסמה שגויים" }
+    if ($r[0] -eq "404") { throw "ה-REST API לא זמין (נדרש RouterOS 7 עם שירות www או www-ssl פעיל)" }
+    if ([int]$r[0] -ge 400) { throw "HTTP $($r[0])" }
+    $o = ConvertFrom-Json $r[1]
+    return , $o
+}
+
+function Read-MikroTikDevice($d) {
+    $out = [ordered]@{ sysName = ""; descr = ""; arp = @(); fdb = @(); vlans = @() }
+    $out.sysName = [string](Invoke-MikroTik $d "system/identity").name
+    $res = Invoke-MikroTik $d "system/resource"
+    $out.descr = "MikroTik $($res.'board-name') RouterOS $($res.version)"
+    $out.arp = @(foreach ($x in (Invoke-MikroTik $d "ip/arp")) {
+        $mac = Format-Mac ([string]$x.'mac-address')
+        if ($mac -and $x.address) { [ordered]@{ ip = [string]$x.address; mac = $mac; iface = [string]$x.interface } }
+    })
+    try {
+        $out.fdb = @(foreach ($x in (Invoke-MikroTik $d "interface/bridge/host")) {
+            if ("$($x.local)" -eq "true") { continue }
+            $mac = Format-Mac ([string]$x.'mac-address')
+            if ($mac) { [ordered]@{ mac = $mac; vlan = $(if ($x.vid) { [int]$x.vid } else { $null }); port = [string]$(if ($x.'on-interface') { $x.'on-interface' } else { $x.interface }) } }
+        })
+    } catch { }
+    try {
+        $out.vlans = @(foreach ($x in (Invoke-MikroTik $d "interface/vlan")) { [ordered]@{ id = [int]$x.'vlan-id'; name = [string]$x.name } })
+    } catch { }
+    return $out
+}
+
+function Invoke-CollectDevice($d) {
+    try {
+        $data = if ($d.kind -eq "mikrotik") { Read-MikroTikDevice $d } else { Read-SnmpDevice $d }
+        $data.ok = $true; $data.error = ""
+    } catch {
+        $data = [ordered]@{ ok = $false; error = $_.Exception.Message; sysName = ""; descr = ""; arp = @(); fdb = @(); vlans = @() }
+    }
+    $data.at = (Get-Date).ToString("HH:mm:ss")
+    $data.device = $d.name
+    $script:DeviceData[$d.id] = $data
+    return $data
+}
+
+function Invoke-DeviceCollect($b) {
+    $d = Get-DeviceList | Where-Object { $_.id -eq $b.id } | Select-Object -First 1
+    if (-not $d) { throw "הציוד לא נמצא" }
+    return Invoke-CollectDevice $d
+}
+
+# ------------------------------------------------- Security check ----
+
+function Invoke-Audit {
+    if (-not $script:LastScan) { return @{ error = "noScan" } }
+    $ips = [string[]]@($script:LastScan.results | Where-Object { $_.ip -and (Test-IPv4 $_.ip) -and $_.kind -notin @("offline", "planErr", "self") } |
+        ForEach-Object { $_.ip } | Select-Object -Unique)
+    $ports = [int[]]$AuditPorts
+    $open = if ($ips.Count) { [AvivNet]::PortsMany($ips, $ports, 700) } else { @() }
+    $hosts = for ($i = 0; $i -lt $ips.Count; $i++) {
+        $list = @(for ($j = 0; $j -lt $ports.Count; $j++) { if ($open[$i * $ports.Count + $j]) { $ports[$j] } })
+        [ordered]@{ ip = $ips[$i]; open = $list }
+    }
+    $script:LastAudit = [ordered]@{ hosts = @($hosts); ports = $ports; at = (Get-Date).ToString("HH:mm:ss") }
+    return $script:LastAudit
+}
+
+# ------------------------------------------------------- AI assistant ----
+
+$AiSystemPrompt = @"
+You are the network assistant built into AVIV, a tool used by field technicians who install and maintain
+fire-alarm, security, CCTV and building-management systems in Israel. The technician is working on a network
+they are responsible for, and AVIV gives you its scan data.
+
+Always answer in Hebrew, clearly and practically, for a technician rather than a network engineer.
+Structure answers as: a short summary; then the urgent problems first (IP conflicts, devices in the wrong place,
+unencrypted or exposed management, unknown devices); then concrete next steps. Use short headings, lists and small tables.
+
+The data, in <network_data>, is JSON: the scan results (kind is one of conflict, taken, planErr, wrongIp, offline,
+unknown, ok, self, gateway; via says whether a host was seen on the local segment, only by ping, or through a
+router's ARP table on another VLAN), the address plan, network equipment read over SNMP or the MikroTik API
+(ARP and MAC tables, VLANs, ports), and the open ports from the last security check. Some of it may be missing
+or stale: say what you could not verify instead of guessing, and suggest how to check it.
+
+When you suggest configuration changes for routers, switches or devices, give the exact commands or menu paths in
+code blocks, say what each one changes and its risk, and tell the technician to back up the configuration first
+and to apply changes themselves during a maintenance window. AVIV never sends you passwords; never ask the
+technician to paste a password or key into the chat. For passwords, recommend AVIV's password generator and
+unique strong passwords per device.
+"@
+
+function Get-AiContext {
+    $a = $null
+    $cfg = $null
+    if ($script:LastScan) { try { $cfg = Get-Config $script:LastScan.adapter } catch { } }
+    if ($cfg) {
+        $ip = $cfg.IPv4Address | Select-Object -First 1
+        $a = [ordered]@{ ip = "$($ip.IPAddress)/$($ip.PrefixLength)"; gateway = $(if ($cfg.IPv4DefaultGateway) { $cfg.IPv4DefaultGateway[0].NextHop } else { "" })
+                         dns = @($cfg.DNSServer | Where-Object AddressFamily -eq 2 | ForEach-Object { $_.ServerAddresses }) }
+    }
+    $devices = @(foreach ($d in Get-DeviceList) {
+        $x = $script:DeviceData[$d.id]
+        [ordered]@{ name = $d.name; ip = $d.ip; access = $d.kind
+                    data = $(if ($x) { [ordered]@{ ok = $x.ok; error = $x.error; sysName = $x.sysName; descr = $x.descr; vlans = @($x.vlans)
+                                                    arp = @($x.arp | Select-Object -First 400); macTable = @($x.fdb | Select-Object -First 600) } } else { "not read yet" }) }
+    })
+    $ctx = [ordered]@{
+        technicianPc = $a
+        scan = $(if ($script:LastScan) { [ordered]@{ at = $script:LastScan.at; subnet = $script:LastScan.subnet; scanned = $script:LastScan.scanned
+                                                       extraSubnets = @($script:LastScan.extraSubnets); results = @($script:LastScan.results) } } else { "no scan yet" })
+        plan = @($script:LastPlan)
+        equipment = $devices
+        securityCheck = $(if ($script:LastAudit) { $script:LastAudit } else { "not run yet" })
+    }
+    return ConvertTo-Json -InputObject $ctx -Depth 8 -Compress
+}
+
+function Invoke-Ai($b) {
+    $s = Get-Settings
+    $key = Unprotect-Secret $s.aiKey
+    if (-not $key) { return @{ error = "noKey" } }
+    if (-not $s.aiConsent) { return @{ error = "noConsent" } }
+    if ($b.reset -or $null -eq $script:AiMessages) { $script:AiMessages = New-Object System.Collections.ArrayList }
+    $q = "$($b.message)".Trim()
+    if (-not $q) { return @{ error = "empty" } }
+
+    # The network data goes into the first question, and again whenever the technician asks to refresh it.
+    $text = if ($script:AiMessages.Count -eq 0 -or $b.withData) { "<network_data>`n$(Get-AiContext)`n</network_data>`n`n$q" } else { $q }
+    [void]$script:AiMessages.Add([ordered]@{ role = "user"; content = $text })
+
+    $body = [ordered]@{
+        model = $AiModel; max_tokens = 16000; system = $AiSystemPrompt
+        output_config = @{ effort = "high" }
+        fallbacks = "default"
+        messages = @($script:AiMessages)
+    }
+    $json = ConvertTo-Json -InputObject $body -Depth 50 -Compress
+    $headers = [string[]]@("x-api-key", $key, "anthropic-version", "2026-10-21", "anthropic-beta", "server-side-fallback-2026-07-01")
+    try {
+        $r = [AvivHttp]::Send("POST", "https://api.anthropic.com/v1/messages", $json, $headers, $null, $null, 600000)
+    } catch {
+        $script:AiMessages.RemoveAt($script:AiMessages.Count - 1)
+        return @{ error = "network"; detail = $_.Exception.Message }
+    }
+    if ([int]$r[0] -ge 400) {
+        $script:AiMessages.RemoveAt($script:AiMessages.Count - 1)
+        $msg = $r[1]
+        try { $msg = (ConvertFrom-Json $r[1]).error.message } catch { }
+        return @{ error = "api"; status = [int]$r[0]; detail = "$msg" }
+    }
+    $resp = ConvertFrom-Json $r[1]
+    if ($resp.stop_reason -eq "refusal") {
+        $script:AiMessages.RemoveAt($script:AiMessages.Count - 1)
+        return @{ error = "refusal"; detail = "$($resp.stop_details.explanation)" }
+    }
+    # Keep the assistant turn unchanged (thinking blocks included) so the conversation can continue.
+    [void]$script:AiMessages.Add([ordered]@{ role = "assistant"; content = $resp.content })
+    $answer = (@($resp.content) | Where-Object { $_.type -eq "text" } | ForEach-Object { $_.text }) -join "`n"
+    return [ordered]@{ text = $answer; stop = $resp.stop_reason; model = $resp.model
+                       usage = [ordered]@{ input = $resp.usage.input_tokens; output = $resp.usage.output_tokens } }
+}
+
 # ------------------------------------------------------------- Server ----
 
 function Send-Bytes($ctx, [int]$code, [byte[]]$bytes, [string]$type) {
@@ -594,7 +1227,7 @@ function Invoke-Request($ctx) {
     }
 
     $out =
-        if     ($path -eq "/api/state")    { [ordered]@{ adapters = @(Get-Adapters); admin = $IsAdmin; computer = $env:COMPUTERNAME
+        if     ($path -eq "/api/state")    { [ordered]@{ adapters = @(Get-Adapters); admin = $IsAdmin; computer = $env:COMPUTERNAME; settings = (Get-PublicSettings)
                                                          plan = @(if (Test-Path -LiteralPath $PlanFile) { Read-PlanCsv $PlanFile }); freeStart = $FreeIpStart } }
         elseif ($path -eq "/api/adapters") { [ordered]@{ adapters = @(Get-Adapters) } }
         elseif ($path -eq "/api/plan")     { Save-Plan $b.plan; @{ ok = $true } }
@@ -606,6 +1239,14 @@ function Invoke-Request($ctx) {
         elseif ($path -eq "/api/import")   { Invoke-Import }
         elseif ($path -eq "/api/export")   { Invoke-Export $b }
         elseif ($path -eq "/api/elevate")  { Invoke-Elevate $b }
+        elseif ($path -eq "/api/settings") { Get-PublicSettings }
+        elseif ($path -eq "/api/settings-save") { Invoke-SaveSettings $b }
+        elseif ($path -eq "/api/devices")  { [ordered]@{ devices = @(Get-PublicDevices) } }
+        elseif ($path -eq "/api/device-save")    { Invoke-SaveDevice $b }
+        elseif ($path -eq "/api/device-delete")  { Invoke-DeleteDevice $b }
+        elseif ($path -eq "/api/device-collect") { Invoke-DeviceCollect $b }
+        elseif ($path -eq "/api/audit")    { Invoke-Audit }
+        elseif ($path -eq "/api/ai")       { Invoke-Ai $b }
         elseif ($path -eq "/api/ping")     { @{ ok = $true } }
         elseif ($path -eq "/api/bye")      { $script:ByeAt = (Get-Date).AddSeconds(6); @{ ok = $true } }
         else                               { $null }
