@@ -35,7 +35,8 @@ nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);fl
 .cartbtn{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:700}
 .cartbtn b{background:var(--yel);color:#17191c;border-radius:999px;min-width:24px;padding:0 6px;font-size:14px}
 .hero{background:var(--red);color:#fff;padding-bottom:120px}
-.hero .wrap{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:36px;align-items:center}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
 .hero h1{font-size:clamp(34px,4.6vw,52px);max-width:15em}
 .hero p{font-size:18px;max-width:34em;margin:12px 0 0;color:#ffe9e7}
 .facts{display:grid;gap:8px;font-size:15px}
@@ -89,8 +90,44 @@ input[type=range]{flex:1;accent-color:var(--red);height:32px}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.card .pic{background:var(--soft);aspect-ratio:16/10;display:grid;place-items:center;position:relative;border:0;width:100%;padding:0}
-.card .pic svg{height:78%;width:60%}
+.card .pic{background:radial-gradient(ellipse at 50% 30%,light-dark(#ffffff,#2b2c30) 0,var(--soft) 72%);aspect-ratio:16/10;display:grid;place-items:center;position:relative;border:0;width:100%;padding:0;cursor:zoom-in}
+.card .pic::after{content:"";position:absolute;bottom:9%;left:50%;width:42%;height:7%;transform:translateX(-50%);background:radial-gradient(closest-side,rgb(0 0 0/.22),transparent);z-index:0}
+.card .pic svg{height:78%;width:60%;position:relative;z-index:1;filter:drop-shadow(0 6px 5px rgb(0 0 0/.16))}
+.meta{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.stock{color:var(--ok);font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.stock::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.trust{background:var(--card);border-bottom:1px solid var(--line);padding:4px max(5vw,16px) 28px}
+.trust .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tr{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;font-size:15px;line-height:1.35}
+.tr svg{width:40px;height:40px}
+.tr b{display:block}
+.tr span{color:var(--mute);font-size:13px}
+.scene{border-radius:16px;overflow:hidden;box-shadow:0 20px 40px -18px rgb(0 0 0/.5);background:#f4efe7;aspect-ratio:7/5}
+.scene svg{display:block;width:100%;height:100%}
+.scene text{font-family:Heebo,sans-serif}
+.pdx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.pdx div{background:var(--soft);border-radius:10px;padding:10px;font-size:14px;line-height:1.35}
+.pdx b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.signs{background:var(--soft)}
+.sggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.sg{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.sgpic{height:130px;display:grid;place-items:center;background:repeating-linear-gradient(45deg,var(--soft) 0 10px,color-mix(in srgb,var(--soft) 70%,var(--card)) 10px 20px);border-radius:10px;padding:12px}
+.sgpic svg{max-height:100%;max-width:100%;filter:drop-shadow(0 3px 4px rgb(0 0 0/.18))}
+.sgpic svg.rc{width:92%}.sgpic svg.sq{height:92%}
+.sg h3{font-family:Heebo,sans-serif;font-weight:700;font-size:16px;line-height:1.3}
+.sg small{color:var(--mute);font-size:13px}
+.sg select,.cust select,.cust input{width:100%;min-height:42px;font-size:15px}
+.sgopt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sgsz{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:0 0 22px}
+.sgsz div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px}
+.sgsz b{display:block;font-size:15px;margin-bottom:2px}
+.kits{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:28px}
+.kit{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.kit ul{margin:0;padding-inline-start:18px;color:var(--mute);font-size:14px;flex:1}
+.cust{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:28px;align-items:center}
+.cust form{display:grid;gap:10px}
+@media(max-width:900px){.trust .wrap{grid-template-columns:1fr 1fr}.cust{grid-template-columns:1fr}.pdx{grid-template-columns:1fr 1fr}}
+
 .tag{position:absolute;top:10px;inset-inline-start:10px;background:var(--yel);color:#17191c;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
 .card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
 .card h3{font-family:Heebo,sans-serif;font-weight:700;font-size:17px;line-height:1.3}
@@ -189,7 +226,7 @@ input:not([type=range]):not([type=checkbox]),select{font:inherit;font-size:16px;
 <div class="demo">גרסת דמו: המחירים הם דוגמה, ואין חיוב אמיתי</div>
 <nav><div class="wrap">
   <a class="logo" href="#top"><i><svg width="18" height="22" viewBox="0 0 18 22"><path d="M9 0c1 5 8 8 8 14a8 8 0 0 1-16 0c0-4 3-6 4-9 1 2 2 3 3 3 0-3 0-5 1-8z" fill="#ffd21f"/></svg></i><span>כרם אביב<small style="display:block;font-family:Heebo,sans-serif;font-size:12px;font-weight:500;color:var(--mute);line-height:1.1">בטיחות אש לבית ולעסק</small></span></a>
-  <div class="links"><a href="#planner">מה הבית שלי צריך</a><a href="#shop">מוצרים</a><a href="#guide">מדריך התקנה</a><a href="#biz">לעסקים ושירותים</a><a href="#cases">מצבים מיוחדים</a><a href="#faq">שאלות</a></div>
+  <div class="links"><a href="#planner">מה הבית שלי צריך</a><a href="#shop">מוצרים</a><a href="#guide">מדריך התקנה</a><a href="#signs">שלטי בטיחות</a><a href="#biz">לעסקים ושירותים</a><a href="#cases">מצבים מיוחדים</a><a href="#faq">שאלות</a></div>
   <button class="cartbtn" id="openCart" aria-label="פתח עגלה">עגלה <b id="count">0</b></button>
 </div></nav>
 
@@ -198,7 +235,46 @@ input:not([type=range]):not([type=checkbox]),select{font:inherit;font-size:16px;
     <h1>ענו על כמה שאלות, ונגיד לכם בדיוק מה הבית צריך</h1>
     <p>המלצה לפי גודל הבית, מספר הקומות ואורח החיים: טיגון, מנגל, רכב חשמלי, קמין ועוד. כל מוצר מגיע עם הסבר למה הוא נחוץ ואיפה מתקינים אותו.</p>
   </div>
-  <div class="facts"><span>ההמלצות נבנו לפי תקנים אירופיים לגלאים ולמטפים</span><span>משלוח חינם מעל 299 ₪</span><span>בשריפה מתקשרים לכבאות: 102</span></div>
+  <div class="scene" role="img" aria-label="מטבח ומסדרון עם גלאי בתקרה, מטף ליד הדלת, שמיכת כיבוי ליד הכיריים ושלט יציאה">
+    <svg viewBox="0 0 560 400" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f2ea"/><stop offset="1" stop-color="#ece3d6"/></linearGradient>
+        <linearGradient id="sfl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b99a7a"/><stop offset="1" stop-color="#94775b"/></linearGradient>
+        <linearGradient id="sex" x1="0" x2="1"><stop offset="0" stop-color="#ff6a5e"/><stop offset=".5" stop-color="#d3211a"/><stop offset="1" stop-color="#9d120d"/></linearGradient>
+        <linearGradient id="sdr" x1="0" x2="1"><stop offset="0" stop-color="#8b5a3a"/><stop offset="1" stop-color="#6e4329"/></linearGradient>
+        <radialGradient id="slt" cx=".55" cy=".1" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <pattern id="tile" width="24" height="16" patternUnits="userSpaceOnUse"><rect width="24" height="16" fill="#e9eef0"/><path d="M0 15.5h24M23.5 0v16" stroke="#cfd8dc"/></pattern>
+      </defs>
+      <rect width="560" height="400" fill="url(#sw)"/>
+      <rect width="560" height="22" fill="#fbf8f3"/><path d="M0 22h560" stroke="#e0d6c8" stroke-width="2"/>
+      <rect y="330" width="560" height="70" fill="url(#sfl)"/><g stroke="#86694f" stroke-width="2" opacity=".5"><path d="M0 352h560M0 378h560M90 330v22M230 352v26M380 330v22M470 352v26M150 378v22M320 378v22"/></g>
+      <rect y="322" width="560" height="8" fill="#e6ddd0"/>
+      <rect x="34" y="104" width="128" height="226" fill="#d9cdbd"/>
+      <rect x="44" y="112" width="108" height="218" fill="url(#sdr)"/>
+      <rect x="54" y="124" width="88" height="86" rx="3" fill="none" stroke="#5c371f" stroke-width="3" opacity=".6"/><rect x="54" y="222" width="88" height="96" rx="3" fill="none" stroke="#5c371f" stroke-width="3" opacity=".6"/>
+      <rect x="130" y="214" width="14" height="5" rx="2" fill="#d8c08a"/>
+      <g transform="translate(58 70)"><rect width="80" height="28" rx="3" fill="#0a8f3c"/><rect x="2" y="2" width="76" height="24" rx="2" fill="none" stroke="#8fe3ad" stroke-width="1.5"/><text x="34" y="19.5" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">יציאה</text><circle cx="64" cy="8" r="2.6" fill="#fff"/><path d="M63 11l-3 6l4 1l-2 5M63 11l4 4l4-1M61 15l-4 2" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+      <g transform="translate(186 150)"><rect width="30" height="30" rx="2" fill="#d3211a"/><rect x="11" y="7" width="8" height="5" fill="#fff"/><path d="M10 9q-5 0-6 8" stroke="#fff" stroke-width="2" fill="none"/><rect x="9" y="12" width="12" height="15" rx="5" fill="#fff"/></g>
+      <rect x="194" y="208" width="14" height="6" fill="#55585e"/>
+      <g transform="translate(184 212)"><rect x="9" y="-6" width="16" height="10" fill="#2a2c30"/><path d="M9 -2q-14 0-14 22" stroke="#2a2c30" stroke-width="4" fill="none"/><rect y="4" width="34" height="86" rx="14" fill="url(#sex)"/><rect x="6" y="12" width="5" height="66" rx="2.5" fill="#fff" opacity=".3"/><rect x="5" y="34" width="24" height="28" rx="2" fill="#fff"/><rect x="5" y="44" width="24" height="8" fill="#d3211a"/></g>
+      <ellipse cx="201" cy="328" rx="26" ry="4" fill="#000" opacity=".12"/>
+      <g transform="translate(250 22)"><ellipse cx="40" cy="10" rx="40" ry="11" fill="#d9dbde"/><ellipse cx="40" cy="6" rx="40" ry="10" fill="#fff"/><ellipse cx="40" cy="6" rx="20" ry="5" fill="none" stroke="#c4c7cb" stroke-width="2"/><circle cx="64" cy="8" r="3" fill="#2ecc5a"/></g>
+      <rect x="290" y="110" width="270" height="134" fill="url(#tile)"/>
+      <path d="M380 70h120l20 50h-160z" fill="#b8bcc1"/><rect x="420" y="22" width="40" height="48" fill="#c9ccd0"/><rect x="360" y="118" width="160" height="5" fill="#8d9196"/>
+      <g transform="translate(526 150)"><rect width="30" height="46" rx="4" fill="#d3211a"/><rect x="4" y="5" width="22" height="9" rx="1.5" fill="#fff"/><path d="M15 38q-8 0-8-7q0-5 4-8q0 4 3 4q-1-6 4-9q0 5 3 9q2 3 0 6q-2 5-6 5z" fill="#ffd21f"/><rect x="7" y="46" width="5" height="8" rx="2" fill="#17191c"/><rect x="18" y="46" width="5" height="8" rx="2" fill="#17191c"/></g>
+      <rect x="290" y="244" width="270" height="10" fill="#3a3d42"/>
+      <rect x="296" y="254" width="264" height="72" fill="#fff"/><g stroke="#d6d8db" stroke-width="2"><path d="M362 254v72M428 254v72M494 254v72"/></g><g fill="#9aa0a6"><rect x="340" y="268" width="14" height="3" rx="1.5"/><rect x="406" y="268" width="14" height="3" rx="1.5"/><rect x="472" y="268" width="14" height="3" rx="1.5"/><rect x="538" y="268" width="14" height="3" rx="1.5"/></g>
+      <rect x="390" y="238" width="104" height="8" rx="2" fill="#1b1c1f"/>
+      <g transform="translate(406 214)"><ellipse cx="28" cy="22" rx="30" ry="7" fill="#2a2c30"/><path d="M-2 20h60v6a30 7 0 0 1-60 0z" fill="#3a3d42"/><path d="M58 20h40" stroke="#2a2c30" stroke-width="6" stroke-linecap="round"/><path d="M14 12q6-10 0-18M28 10q6-10 0-18M42 12q6-10 0-18" stroke="#c4c7cb" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".8"/></g>
+      <rect width="560" height="400" fill="url(#slt)"/>
+      <g font-size="12.5" font-weight="700" fill="#17191c">
+        <g transform="translate(336 40)"><rect width="122" height="24" rx="12" fill="#fff" stroke="#17191c" stroke-width="1.5"/><text x="61" y="16.5" text-anchor="middle">גלאי חום בתקרה</text></g>
+        <g transform="translate(222 248)"><rect width="88" height="24" rx="12" fill="#fff" stroke="#17191c" stroke-width="1.5"/><text x="44" y="16.5" text-anchor="middle">מטף 2 ק״ג</text></g>
+        <g transform="translate(416 160)"><rect width="100" height="24" rx="12" fill="#fff" stroke="#17191c" stroke-width="1.5"/><text x="50" y="16.5" text-anchor="middle">שמיכת כיבוי</text></g>
+        <g transform="translate(46 34)"><rect width="104" height="24" rx="12" fill="#fff" stroke="#17191c" stroke-width="1.5"/><text x="52" y="16.5" text-anchor="middle">שלט פולט אור</text></g>
+      </g>
+    </svg>
+  </div>
 </div></header>
 
 <section class="band planner" id="planner"><div class="wrap">
@@ -223,6 +299,12 @@ input:not([type=range]):not([type=checkbox]),select{font:inherit;font-size:16px;
       <div class="restot"><div><div style="font-size:14px;color:var(--mute)">סה״כ לפי ההמלצה</div><span class="price" id="r-sum">0 ₪</span></div><button class="cta" id="r-add">הוסף הכל לעגלה</button></div>
     </div>
   </div>
+</div></section>
+<section class="trust"><div class="wrap">
+  <div class="tr"><svg viewBox="0 0 40 40"><rect x="2" y="12" width="22" height="16" rx="2" fill="#d3211a"/><path d="M24 16h8l6 6v6h-14z" fill="#a8140f"/><circle cx="10" cy="30" r="4" fill="#17191c"/><circle cx="31" cy="30" r="4" fill="#17191c"/></svg><div><b>שליח עד הבית</b><span id="tr-del">תוך 2–4 ימי עסקים</span></div></div>
+  <div class="tr"><svg viewBox="0 0 40 40"><path d="M20 4l14 6v10c0 8-6 14-14 16C12 34 6 28 6 20V10z" fill="#137a3a"/><path d="M13 20l5 5l9-10" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg><div><b>תשלום מאובטח במשולם</b><span>אשראי, Bit, Apple Pay ו־Google Pay</span></div></div>
+  <div class="tr"><svg viewBox="0 0 40 40"><path d="M8 20a12 12 0 1 1 4 9" stroke="#17191c" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M3 22l5-3l3 5" stroke="#17191c" stroke-width="3.5" fill="none" stroke-linecap="round"/><text x="20" y="25" text-anchor="middle" font-family="Heebo" font-size="11" font-weight="800" fill="#d3211a">14</text></svg><div><b>החזרה תוך 14 יום</b><span>למוצר שלא נפתח, לפי חוק הגנת הצרכן</span></div></div>
+  <div class="tr"><svg viewBox="0 0 40 40"><circle cx="20" cy="14" r="8" fill="#17191c"/><path d="M5 38c0-9 7-14 15-14s15 5 15 14z" fill="#17191c"/><rect x="11" y="6" width="18" height="5" rx="2" fill="#ffd21f"/></svg><div><b>ייעוץ מטכנאי מוסמך</b><span>בטלפון 03-555-0123, לפני ואחרי הקנייה</span></div></div>
 </div></section>
 <div class="tape"></div>
 
@@ -262,6 +344,29 @@ input:not([type=range]):not([type=checkbox]),select{font:inherit;font-size:16px;
       <div class="rule"><h4>במטבח: גלאי חום, לא גלאי עשן</h4><p>גלאי עשן במטבח מצפצף בכל טיגון, ובסוף מישהו מוציא לו את הסוללה. גלאי חום מגיב רק לחום של שריפה אמיתית. גלאי לגז בישול מתקינים נמוך, כ־30 ס״מ מהרצפה, כי גז בישול כבד מהאוויר.</p></div>
       <div class="rule"><h4>מטף ליד היציאה, שמיכה ליד הכיריים</h4><p>תולים את המטף בדרך החוצה, כדי שמי שמכבה תמיד יעמוד עם הגב ליציאה. את שמיכת הכיבוי תולים במרחק של 1–2 מטר מהכיריים, ולא מעליהן.</p></div>
     </div>
+  </div>
+</div></section>
+
+<section class="band signs" id="signs"><div class="wrap">
+  <div class="head"><div><h2>שלטי בטיחות: כל הסוגים, בגדלים קבועים</h2><p>שלטי מילוט, ציוד כיבוי, אזהרה, איסור, חובה ומידע, לפי הסמלים של התקן הבינלאומי ISO 7010. בוחרים גודל וחומר, והמחיר מתעדכן מיד.</p></div><div class="chips" id="sgchips"></div></div>
+  <div class="sgsz">
+    <div><b>מדבקת ויניל</b>לפנים, על משטח חלק. הכי זולה.</div>
+    <div><b>PVC קשיח 2 מ״מ</b>הנפוץ ביותר. נתלה בברגים או בדבק דו־צדדי.</div>
+    <div><b>פולט אור</b>נטען מהתאורה וזוהר בחושך. לשלטי מילוט וכיבוי בלבד.</div>
+    <div><b>אלומיניום</b>לחוץ: עמיד לשמש ולגשם.</div>
+  </div>
+  <div class="sggrid" id="sggrid"></div>
+  <h3 class="sec" style="font-size:28px;margin-top:40px">ערכות שילוט מוכנות</h3>
+  <div class="kits" id="sgkits"></div>
+  <div class="cust">
+    <form id="cust">
+      <h3 style="font-size:24px">שלט בהתאמה אישית</h3>
+      <label class="f">הטקסט על השלט (עד 30 תווים)<input id="cu-t" maxlength="30" value="חדר חשמל – הכניסה למורשים בלבד"></label>
+      <div class="sgopt"><label class="f">סוג וצבע<select id="cu-f"></select></label><label class="f">גודל<select id="cu-s"></select></label></div>
+      <label class="f">חומר<select id="cu-m"></select></label>
+      <div class="row"><span class="price" id="cu-p"></span><button class="add" type="submit">הוסף לעגלה</button></div>
+    </form>
+    <div class="sgpic" style="height:220px" id="cu-v"></div>
   </div>
 </div></section>
 
@@ -388,8 +493,6 @@ const P=[
  {id:'box',cat:'לעסקים ובניינים',name:'ארגז מגן למטף 6 ק״ג',price:149,short:'ארגז פלסטיק עמיד ל־UV, שמגן על מטף שנמצא בחוץ מפני שמש, גשם ואבק.',fit:'מטף ליד מנגל, בחצר, במרפסת, באתר בנייה ובחקלאות.',spec:[['חומר','פוליאתילן עמיד ל־UV'],['מתאים ל','מטף 6 ק״ג או 6 ליטר'],['סגירה','אבזם בלי מנעול']],where:'על קיר חיצוני או על מעמד, בצל ככל האפשר.',not:'לא מתאים למטף CO₂ של 5 ק״ג.',care:'מנקים אבק ובודקים שהאבזם נפתח בקלות.'},
  {id:'stand',cat:'לעסקים ובניינים',name:'מעמד רצפתי למטף',price:59,short:'מעמד מתכת יציב למקום שבו אי אפשר לקדוח בקיר.',fit:'משרדים, חנויות, אולמות, קירות זכוכית, ושכירות שבה אסור לקדוח.',spec:[['חומר','פלדה צבועה'],['מתאים ל','מטף 2–6 ק״ג']],where:'ליד היציאה, במקום שלא חוסם מעבר.',not:'לא מתאים לרכב ולא לחוץ.',care:'אין צורך.'},
  {id:'co25',cat:'לעסקים ובניינים',name:'מטף CO₂ במשקל 5 ק״ג',price:590,short:'מטף CO₂ גדול לחדר חשמל, לחדר שרתים, למסעדה או לעסק עם ציוד חשמלי רב.',fit:'עסקים: לוחות חשמל ראשיים, חדרי תקשורת ומטבחים מסחריים (ליד הציוד החשמלי).',spec:[['חומר','פחמן דו־חמצני'],['משקל מלא','כ־14 ק״ג'],['תקן','EN 3']],where:'בכניסה לחדר החשמל או לחדר השרתים.',not:'לא מתאים לבית, הוא כבד ומסוכן בחדר קטן.',care:'שוקלים אותו בבדיקה השנתית ועושים לו בדיקת לחץ תקופתית.'},
- {id:'sign',cat:'לעסקים ובניינים',name:'שלט "יציאה" פולט אור',price:29,short:'שלט שנטען מכל אור בחדר וזוהר בחושך, גם כשאין חשמל.',fit:'מסדרונות, חדרי מדרגות, עסקים ומבני ציבור.',spec:[['חומר','PVC קשיח, פולט אור'],['מידות','30×15 ס״מ'],['הדבקה','דבק עצמי או ברגים']],where:'מעל דלתות יציאה ובפניות במסדרון.',not:'לא מחליף שלט יציאה מואר, כשהוא נדרש לפי דרישות כבאות.',care:'מנקים במטלית לחה.'},
- {id:'esign',cat:'לעסקים ובניינים',name:'שלט "מטף כיבוי" פולט אור',price:25,short:'מסמן איפה המטף נמצא, כך שרואים אותו גם בחושך ובעשן.',fit:'כל מקום שיש בו מטף: בית משותף, משרד, עסק.',spec:[['חומר','PVC קשיח, פולט אור'],['מידות','20×20 ס״מ']],where:'מעל המטף, בגובה של כ־2 מ׳.',not:'—',care:'מנקים במטלית לחה.'},
  {id:'exitled',cat:'לעסקים ובניינים',name:'שלט יציאה מואר LED עם סוללת גיבוי',price:189,short:'שלט "יציאה" מואר שממשיך לדלוק כ־3 שעות בהפסקת חשמל.',fit:'עסקים, מבני ציבור, אולמות וגני ילדים.',spec:[['תאורה','LED'],['גיבוי','כ־3 שעות'],['הזנה','230V']],where:'מעל יציאות החירום. החשמלאי מחבר אותו.',not:'חשמלאי מוסמך מתקין אותו.',care:'פעם בחודש בודקים שהוא עובר לסוללה כשמנתקים את החשמל.'},
  {id:'svcInspect',cat:'שירותים',name:'ביקור טכנאי לבדיקה שנתית של מטפים',price:180,unit:'לביקור',tag:'שירות',short:'טכנאי מוסמך מגיע אליכם, בודק את המטפים, מסמן אותם במדבקת בדיקה ומחליף מה שצריך.',fit:'בתים פרטיים, ועדי בית ועסקים קטנים. המחיר כולל עד 3 מטפים, וכל מטף נוסף עולה 40 ₪.',spec:[['כולל','בדיקת לחץ, חותם ומשקל, ומדבקת בדיקה'],['זמן','כ־30 דקות'],['אזור שירות','המרכז והשרון, לדוגמה']],where:'אצלכם בבית או בעסק.',not:'אם צריך למלא מטף מחדש או לעשות לו בדיקת לחץ, יש תוספת לפי הצורך.',care:'עדיף לקבוע מראש בכל שנה. המנוי השנתי כולל תזכורת.'},
  {id:'svcRefill',cat:'שירותים',name:'מילוי מטף אבקה אחרי שימוש',price:90,unit:'החל מ־',tag:'שירות',short:'אוספים את המטף, ממלאים אותו מחדש, מחליפים את החותם ומחזירים אותו מוכן לשימוש.',fit:'כל מי שהשתמש במטף, אפילו לשנייה. מטף שהופעל ולו לרגע מאבד לחץ.',spec:[['מחיר','2 ק״ג: 90 ₪. 6 ק״ג: 140 ₪'],['זמן','2–5 ימי עסקים']],where:'באיסוף ממכם, או כשמביאים את המטף אלינו.',not:'מטף ישן מאוד או מטף עם חלודה עדיף להחליף בחדש.',care:'—'},
@@ -397,9 +500,90 @@ const P=[
  {id:'svcSurvey',cat:'שירותים',name:'סקר בטיחות אש לבית או לעסק קטן',price:350,unit:'לסקר',tag:'שירות',short:'טכנאי עובר על המבנה ומקבלים דוח כתוב: מה חסר, מה לא תקין ומה צריך לתקן קודם.',fit:'מי שעבר לבית חדש, ועד בית שרוצה תמונת מצב, ועסק קטן לפני ביקורת.',spec:[['כולל','סיור במבנה ודוח PDF עם תמונות'],['זמן','כשעה וחצי']],where:'אצלכם.',not:'לא מחליף יועץ בטיחות מוסמך שמכין תוכנית בטיחות לרישוי עסקים.',care:'—'}
 ];
 const S={id:'sub',name:'מנוי שנתי כרם אביב',price:19,ico:'sub',unit:'לחודש'};
-P.forEach(p=>p.ico=p.id);
+P.forEach((p,i)=>{p.ico=p.id;p.sku='KA-'+(1001+i);p.war=p.cat==='גלאים'?'5 שנים':p.cat==='שירותים'?'אחריות לעבודה: 90 יום':'שנה';p.box={'גלאים':'הגלאי, תושבת לתקרה, ברגים ודיבלים, הוראות בעברית','מטפים':'מטף מלא ומוכן לשימוש, וו או תושבת, מדבקת בדיקה','שמיכות ומילוט':'המוצר, ברגים לתלייה, הוראות שימוש','לעסקים ובניינים':'המוצר וחומרי התקנה','שירותים':'ביקור של טכנאי מוסמך ותיעוד בכתב'}[p.cat]});
+const bizAdd=n=>{const d=new Date();while(n>0){d.setDate(d.getDate()+1);const w=d.getDay();if(w!==5&&w!==6)n--}return d};
+const dfmt=d=>d.toLocaleDateString('he-IL',{weekday:'short',day:'numeric',month:'numeric'});
+const delTxt=()=>`${dfmt(bizAdd(2))} עד ${dfmt(bizAdd(4))}`;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- safety signs ---------- */
+const st=(c,w=8)=>`fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const FLAME='M50 92 C22 92 16 66 30 48 C32 60 38 64 42 64 C36 44 44 22 60 10 C56 32 82 46 80 68 C78 84 66 92 50 92Z';
+const RUN=c=>`<circle cx="46" cy="16" r="9" fill="${c}"/><path d="M42 30 L33 58 M40 36 L54 45 L62 37 M40 36 L25 43 M33 58 L46 70 L43 90 M33 58 L22 73 L8 73" ${st(c,9)}/>`;
+const ARR=c=>`<path d="M10 50 H78 M58 28 L82 50 L58 72" ${st(c,12)}/>`;
+const PIC={
+ exit:c=>`${RUN(c)}<path d="M66 10 h26 v80 h-26z" ${st(c,5)}/>`,
+ exitR:c=>`<g transform="translate(0 8) scale(.62)">${RUN(c)}</g><g transform="translate(46 26) scale(.52)">${ARR(c)}</g>`,
+ exitL:c=>`<g transform="translate(100 0) scale(-1 1)"><g transform="translate(0 8) scale(.62)">${RUN(c)}</g><g transform="translate(46 26) scale(.52)">${ARR(c)}</g></g>`,
+ stairs:c=>`<g transform="translate(-4 -4) scale(.7)">${RUN(c)}</g><path d="M44 92 h12 v-13 h12 v-13 h12 v-13 h12" ${st(c,6)}/>`,
+ aid:c=>`<path d="M38 12h24v26h26v24h-26v26h-24v-26h-26v-24h26z" fill="${c}"/>`,
+ aed:(c,b)=>`<path d="M50 88 C8 60 6 30 28 18 C40 12 50 20 50 28 C50 20 60 12 72 18 C94 30 92 60 50 88Z" fill="${c}"/><path d="M55 28 L41 54 H52 L45 76 L63 46 H52 L60 28Z" fill="${b}"/>`,
+ phone:c=>`<path d="M24 16 q-10 6 -8 20 q8 34 44 52 q14 4 20 -6 l-14 -14 q-6 4 -11 2 q-15 -8 -23 -24 q-2 -5 2 -10z" fill="${c}"/>`,
+ assembly:c=>`<g fill="${c}"><circle cx="38" cy="42" r="6"/><circle cx="50" cy="38" r="6"/><circle cx="62" cy="42" r="6"/><rect x="32" y="49" width="12" height="16" rx="4"/><rect x="44" y="45" width="12" height="20" rx="4"/><rect x="56" y="49" width="12" height="16" rx="4"/></g><path d="M8 8 L24 24 M92 8 L76 24 M8 92 L24 76 M92 92 L76 76 M24 14 v10 h-10 M76 14 v10 h10 M24 86 v-10 h-10 M76 86 v-10 h10" ${st(c,5)}/>`,
+ eyewash:c=>`<path d="M12 62 Q50 32 88 62 Q50 92 12 62Z" ${st(c,6)}/><circle cx="50" cy="62" r="9" fill="${c}"/><path d="M34 14 q-6 8 0 12 q6 -4 0 -12z M50 8 q-6 8 0 12 q6 -4 0 -12z M66 14 q-6 8 0 12 q6 -4 0 -12z" fill="${c}"/>`,
+ ext:c=>`<rect x="34" y="30" width="30" height="62" rx="13" fill="${c}"/><rect x="42" y="16" width="14" height="16" fill="${c}"/><path d="M56 21 h14 l10 -7" ${st(c,5)}/><path d="M42 22 q-22 0 -24 32" ${st(c,5)}/>`,
+ reel:c=>`<circle cx="46" cy="48" r="34" ${st(c,7)}/><circle cx="46" cy="48" r="20" ${st(c,7)}/><circle cx="46" cy="48" r="6" fill="${c}"/><path d="M78 60 q12 10 6 30" ${st(c,7)}/>`,
+ ladder:c=>`<path d="M34 6 L26 94 M66 6 L74 94 M32 24h36 M30 44h40 M29 64h42 M27 84h46" ${st(c,6)}/>`,
+ equip:c=>`<g transform="translate(46 0) scale(.56)"><path d="${FLAME}" fill="${c}"/></g><g transform="translate(-6 18) scale(.8)"><rect x="34" y="30" width="30" height="62" rx="13" fill="${c}"/><rect x="42" y="16" width="14" height="16" fill="${c}"/><path d="M42 22 q-22 0 -24 32" ${st(c,5)}/></g>`,
+ call:c=>`<rect x="14" y="14" width="72" height="72" rx="6" ${st(c,6)}/><circle cx="50" cy="56" r="16" ${st(c,6)}/><g transform="translate(36 10) scale(.28)"><path d="${FLAME}" fill="${c}"/></g>`,
+ fphone:c=>`<g transform="translate(0 18) scale(.8)">${'<path d="M24 16 q-10 6 -8 20 q8 34 44 52 q14 4 20 -6 l-14 -14 q-6 4 -11 2 q-15 -8 -23 -24 q-2 -5 2 -10z" fill="'+c+'"/>'}</g><g transform="translate(56 2) scale(.42)"><path d="${FLAME}" fill="${c}"/></g>`,
+ blanket:(c,b)=>`<rect x="22" y="12" width="56" height="64" rx="6" fill="${c}"/><rect x="32" y="76" width="12" height="18" rx="3" fill="${c}"/><rect x="56" y="76" width="12" height="18" rx="3" fill="${c}"/><g transform="translate(31 26) scale(.38)"><path d="${FLAME}" fill="${b}"/></g>`,
+ hydrant:c=>`<path d="M36 30 h28 v54 h-28z M28 84 h44 v8 h-44z M38 16 h24 l4 14 h-32z M18 46 h18 v14 h-18z M64 46 h18 v14 h-18z" fill="${c}"/>`,
+ arrowF:c=>ARR(c),
+ excl:c=>`<rect x="43" y="12" width="14" height="54" rx="7" fill="${c}"/><circle cx="50" cy="82" r="9" fill="${c}"/>`,
+ bolt:c=>`<path d="M58 4 L24 56 H48 L36 96 L78 38 H54 L68 4Z" fill="${c}"/>`,
+ flam:c=>`<g transform="translate(10 -6) scale(.8)"><path d="${FLAME}" fill="${c}"/></g><rect x="14" y="84" width="72" height="9" fill="${c}"/>`,
+ hot:c=>`<path d="M30 62 q-9-10 0-20 q9-10 0-20 M50 62 q-9-10 0-20 q9-10 0-20 M70 62 q-9-10 0-20 q9-10 0-20" ${st(c,6)}/><rect x="12" y="74" width="76" height="12" fill="${c}"/>`,
+ tox:(c,b)=>`<circle cx="50" cy="36" r="24" fill="${c}"/><rect x="37" y="52" width="26" height="14" rx="3" fill="${c}"/><circle cx="41" cy="36" r="7" fill="${b}"/><circle cx="59" cy="36" r="7" fill="${b}"/><path d="M16 72 L84 94 M84 72 L16 94" ${st(c,8)}/>`,
+ corr:c=>`<path d="M14 10 h24 l-8 24 z M62 10 h24 l-8 24 z" fill="${c}"/><path d="M30 40 v8 M70 40 v8" ${st(c,5)}/><rect x="12" y="60" width="34" height="12" fill="${c}"/><path d="M56 60 h34 v12 h-20 l-4 -6 l-4 6 h-6z" fill="${c}"/><path d="M30 80 q-8 10 4 14 M70 80 q-8 10 4 14" ${st(c,4)}/>`,
+ gascyl:c=>`<rect x="32" y="30" width="36" height="62" rx="16" fill="${c}"/><rect x="44" y="14" width="12" height="18" fill="${c}"/><rect x="36" y="8" width="28" height="7" rx="2" fill="${c}"/>`,
+ cig:c=>`<rect x="8" y="56" width="66" height="13" fill="${c}"/><rect x="77" y="56" width="13" height="13" fill="${c}"/><path d="M84 48 q-9 -10 0 -19 q9 -9 0 -19" ${st(c,4)}/>`,
+ flame:c=>`<path d="M50 94 V48" ${st(c,8)}/><g transform="translate(30 0) scale(.42)"><path d="${FLAME}" fill="${c}"/></g>`,
+ walk:c=>`<circle cx="52" cy="14" r="9" fill="${c}"/><path d="M50 28 L46 56 M48 34 L62 46 M48 34 L36 48 M46 56 L58 72 L58 92 M46 56 L36 74 L30 92" ${st(c,9)}/>`,
+ water:c=>`<path d="M14 30 h40 l-6 48 h-28z" fill="${c}"/><path d="M58 34 q16 8 14 28" ${st(c,5)}/><g transform="translate(58 58) scale(.36)"><path d="${FLAME}" fill="${c}"/></g>`,
+ lift:c=>`<rect x="20" y="10" width="54" height="82" rx="4" ${st(c,6)}/><path d="M34 34 l9 -11 l9 11 M34 66 l9 11 l9 -11" ${st(c,5)}/><g transform="translate(62 50) scale(.38)"><path d="${FLAME}" fill="${c}"/></g>`,
+ block:c=>`<rect x="22" y="38" width="48" height="46" fill="${c}"/><path d="M22 38 l12 -14 h48 l-12 14z M70 38 l12 -14 v46 l-12 14z" fill="${c}" opacity=".75"/>`,
+ book:(c,b)=>`<path d="M50 24 q-18 -10 -38 -4 v64 q20 -6 38 4 q18 -10 38 -4 v-64 q-20 -6 -38 4z" fill="${c}"/><path d="M50 26 v62" stroke="${b}" stroke-width="3"/>`,
+ goggles:(c,b)=>`<circle cx="50" cy="42" r="30" fill="${c}"/><rect x="38" y="68" width="24" height="24" fill="${c}"/><rect x="18" y="32" width="64" height="20" rx="10" fill="${b}"/><circle cx="36" cy="42" r="7" fill="${c}"/><circle cx="64" cy="42" r="7" fill="${c}"/>`,
+ ears:(c,b)=>`<circle cx="50" cy="50" r="24" fill="${c}"/><path d="M20 46 q0 -38 30 -38 q30 0 30 38" ${st(c,6)}/><rect x="10" y="38" width="16" height="28" rx="7" fill="${c}" stroke="${b}" stroke-width="3"/><rect x="74" y="38" width="16" height="28" rx="7" fill="${c}" stroke="${b}" stroke-width="3"/>`,
+ helmet:c=>`<path d="M18 52 q0 -40 32 -40 q32 0 32 40z" fill="${c}"/><rect x="10" y="52" width="80" height="9" rx="4" fill="${c}"/><circle cx="50" cy="78" r="14" fill="${c}"/>`,
+ door:c=>`<rect x="30" y="8" width="44" height="84" ${st(c,6)}/><circle cx="64" cy="52" r="4.5" fill="${c}"/><path d="M8 50 h14 M15 43 l7 7 l-7 7" ${st(c,5)}/>`
+};
+const SF={E:{n:'מילוט ועזרה ראשונה',bg:'#0a8f3c',fg:'#fff'},F:{n:'ציוד כיבוי',bg:'#d3211a',fg:'#fff'},W:{n:'אזהרה',bg:'#ffd21f',fg:'#17191c'},P:{n:'איסור',bg:'#fff',fg:'#17191c'},M:{n:'חובה',bg:'#1f5fbf',fg:'#fff'},I:{n:'מידע וטקסט',bg:'#fff',fg:'#17191c'}};
+const SG=[
+ ['exit','E','יציאת חירום','E001','יציאת חירום','exit'],['exitR','E','יציאה עם חץ ימינה','E002','יציאה','exitR'],['exitL','E','יציאה עם חץ שמאלה','E001','יציאה','exitL'],['stairs','E','מדרגות מילוט','','מדרגות|מילוט','stairs'],
+ ['aid','E','עזרה ראשונה','E003','עזרה ראשונה','aid'],['aed','E','דפיברילטור','E010','דפיברילטור','aed'],['ephone','E','טלפון חירום','E004','טלפון חירום','phone'],['assembly','E','נקודת כינוס','E007','נקודת כינוס','assembly'],['eyewash','E','שטיפת עיניים','E011','שטיפת עיניים','eyewash'],
+ ['ext','F','מטף כיבוי','F001','מטף כיבוי','ext'],['reel','F','גלגלון כיבוי','F002','גלגלון כיבוי','reel'],['ladder','F','סולם כבאים','F003','סולם כבאים','ladder'],['equip','F','עמדת ציוד כיבוי','F004','ציוד כיבוי','equip'],['call','F','לחצן אזעקת אש','F005','לחצן אזעקה','call'],['fphone','F','טלפון חירום לכבאות','F006','טלפון|לכבאות','fphone'],['blanket','F','שמיכת כיבוי','','שמיכת כיבוי','blanket'],['hydrant','F','ברז כיבוי (הידרנט)','','ברז כיבוי','hydrant'],['arrowF','F','חץ כיוון לציוד כיבוי','','לציוד הכיבוי','arrowF'],
+ ['warn','W','זהירות, סכנה','W001','זהירות!','excl'],['elec','W','סכנת התחשמלות','W012','סכנת|התחשמלות','bolt'],['flam','W','חומר דליק','W021','חומר דליק','flam'],['hot','W','משטח חם','W017','משטח חם','hot'],['tox','W','חומר רעיל','W016','חומר רעיל','tox'],['corr','W','חומר מאכל','W023','חומר מאכל','corr'],['gascyl','W','בלוני גז','W029','בלוני גז','gascyl'],
+ ['nosmoke','P','אסור לעשן','P002','אסור לעשן','cig'],['noflame','P','אסור להבעיר אש','P003','אסור|להבעיר אש','flame'],['nothru','P','אין מעבר','P004','אין מעבר','walk'],['nowater','P','אין לכבות במים','P011','אין לכבות|במים','water'],['nolift','P','אין להשתמש במעלית בשריפה','P020','בשריפה אין|להשתמש במעלית','lift'],['noblock','P','אין לחסום','','אין לחסום','block'],
+ ['manual','M','חובה לקרוא הוראות','M002','קראו|הוראות','book'],['eyes','M','חובת משקפי מגן','M004','משקפי מגן|חובה','goggles'],['ears','M','חובת מגיני שמיעה','M003','מגיני שמיעה|חובה','ears'],['head','M','חובת קסדה','M014','קסדה|חובה','helmet'],['firedoor','M','דלת אש, לשמור סגורה','','דלת אש|לשמור סגורה','door'],
+ ['shelter','I','מקלט','','מקלט',null],['mamak','I','מרחב מוגן קומתי','','מרחב מוגן|קומתי',null],['panel','I','לוח חשמל, אין לחסום','','לוח חשמל|אין לחסום',null],['gasvalve','I','ברז גז ראשי','','ברז גז ראשי',null],['authorized','I','כניסה למורשים בלבד','','כניסה|למורשים בלבד',null]
+].map(([id,f,n,code,t,p])=>({id,f,n,code,t,p}));
+const SZ={sq:[['10×10',9],['15×15',12],['20×20',18],['30×30',32]],rc:[['20×10',12],['30×15',16],['40×20',26],['60×30',48]]};
+const MAT=[['vinyl','מדבקה',1],['pvc','PVC קשיח',1.5],['glow','פולט אור',2],['alu','אלומיניום',2.5]];
+const mats=f=>MAT.filter(m=>m[0]!=='glow'||f==='E'||f==='F');
+const sgPrice=(fmt,size,mat)=>{const z=(SZ[fmt]||[]).find(x=>x[0]===size),m=MAT.find(x=>x[0]===mat);return z&&m?Math.round(z[1]*m[2]):null};
+const symb=s=>{const F=SF[s.f],pic=PIC[s.p];
+ if(s.f==='E'||s.f==='F')return`<rect x="2" y="2" width="96" height="96" rx="6" fill="${F.bg}"/><g transform="translate(14 14) scale(.72)">${pic(F.fg,F.bg)}</g>`;
+ if(s.f==='W')return`<path d="M50 8 L95 90 H5Z" fill="#ffd21f" stroke="#17191c" stroke-width="6" stroke-linejoin="round"/><g transform="translate(29 40) scale(.42)">${pic('#17191c','#ffd21f')}</g>`;
+ if(s.f==='P')return`<circle cx="50" cy="50" r="44" fill="#fff"/><g transform="translate(22 22) scale(.56)">${pic('#17191c','#fff')}</g><circle cx="50" cy="50" r="40" fill="none" stroke="#d3211a" stroke-width="10"/><path d="M22 22 L78 78" stroke="#d3211a" stroke-width="10"/>`;
+ return`<circle cx="50" cy="50" r="46" fill="#1f5fbf" stroke="#fff" stroke-width="2"/><g transform="translate(20 20) scale(.6)">${pic('#fff','#1f5fbf')}</g>`};
+const txt=(lines,cx,w,col)=>{const mx=Math.max(...lines.map(l=>l.length)),fs=Math.min(lines.length>1?24:30,w/(mx*.55)),lh=fs*1.15,y0=50-(lines.length-1)*lh/2+fs*.36;return lines.map((l,i)=>`<text x="${cx}" y="${(y0+i*lh).toFixed(1)}" text-anchor="middle" font-family="Heebo,Arial,sans-serif" font-weight="800" font-size="${fs.toFixed(1)}" fill="${col}">${esc(l)}</text>`).join('')};
+const signSVG=(s,fmt)=>{const F=SF[s.f]||SF.I,lines=String(s.t).split('|');
+ if(fmt==='sq'&&s.p){const plate=(s.f==='E'||s.f==='F')?'':`<rect x="1" y="1" width="98" height="98" rx="6" fill="#fff" stroke="#d6d8db" stroke-width="2"/>`;return`<svg class="sq" viewBox="0 0 100 100">${plate}${symb(s)}</svg>`}
+ const bg=s.f==='P'||s.f==='I'?'#fff':F.bg,fg=s.f==='P'?'#17191c':s.f==='I'?'#17191c':F.fg,bd=s.f==='P'?'#d3211a':s.f==='I'?'#17191c':s.f==='W'?'#17191c':'none';
+ const plate=`<rect x="2" y="2" width="196" height="96" rx="6" fill="${bg}" stroke="${bd}" stroke-width="${bd==='none'?0:4}"/>`;
+ if(!s.p)return`<svg class="rc" viewBox="0 0 200 100">${plate}${txt(lines,100,172,fg)}</svg>`;
+ const sym=(s.f==='E'||s.f==='F')?`<g transform="translate(104 6) scale(.88)"><g transform="translate(14 14) scale(.72)">${PIC[s.p](F.fg,F.bg)}</g></g><path d="M102 12 v76" stroke="${F.fg}" stroke-width="2" opacity=".5"/>`:`<g transform="translate(106 6) scale(.88)">${symb(s)}</g>`;
+ return`<svg class="rc" viewBox="0 0 200 100">${plate}${sym}${txt(lines,53,88,fg)}</svg>`};
+const sgSel={};SG.forEach(s=>sgSel[s.id]={fmt:s.p&&!['E','F'].includes(s.f)?'sq':'rc',size:s.p&&!['E','F'].includes(s.f)?'20×20':'30×15',mat:'pvc'});
+const sgKey=(id,fmt,size,mat)=>['sg',id,fmt,size,mat].join('~');
+const sgFromKey=k=>{const[,sid,fmt,size,mat]=k.split('~');let s;
+ if(sid&&sid.startsWith('custom.')){const[,f,...t]=sid.split('.');if(!SF[f])return null;let text='';try{text=decodeURIComponent(t.join('.'))}catch(e){return null}s={id:sid,f,n:'שלט בהתאמה אישית',t:text,p:null}}else s=SG.find(x=>x.id===sid);
+ if(!s||(!s.p&&fmt!=='rc'))return null;const pr=sgPrice(fmt,size,mat);if(pr===null||!mats(s.f).some(m=>m[0]===mat))return null;
+ return{id:k,name:`שלט "${s.n}", ${size} ס״מ, ${MAT.find(m=>m[0]===mat)[1]}`,price:pr,svg:signSVG(s,fmt)}};
+
 const all=[...P,S];
-const find=id=>all.find(x=>x.id===id);
+const find=id=>typeof id==='string'&&id.startsWith('sg~')?sgFromKey(id):all.find(x=>x.id===id);
 const nis=n=>n.toLocaleString('he-IL')+' ₪';
 const $=s=>document.querySelector(s);
 const FL=[
@@ -464,7 +648,7 @@ const renderW=()=>{
  save()};
 const cats=['הכל',...new Set(P.map(p=>p.cat))];let filter='הכל';
 const renderChips=()=>{$('#chips').innerHTML=cats.map(c=>`<button aria-pressed="${c===filter}" data-cat="${c}">${c}</button>`).join('')};
-const renderGrid=()=>{$('#grid').innerHTML=P.filter(p=>filter==='הכל'||p.cat===filter).map(p=>`<article class="card"><button class="pic" data-pd="${p.id}" aria-label="פרטים: ${p.name}">${p.tag?`<span class="tag">${p.tag}</span>`:''}${ico[p.ico]}</button><div class="body"><h3>${p.name}</h3><p>${p.short}</p><p class="fit"><b>מתאים ל:</b> ${p.fit}</p><button class="more" data-pd="${p.id}">מפרט, מיקום ותחזוקה</button><div class="row"><span class="price">${p.unit==="החל מ־"?"החל מ־":""}${nis(p.price)}${p.unit&&p.unit!=="החל מ־"?` <small style="font-weight:500;font-size:14px">${p.unit}</small>`:""}</span><button class="add" data-add="${p.id}">${p.cat==="שירותים"?"להזמנה":"הוסף לעגלה"}</button></div></div></article>`).join('')};
+const renderGrid=()=>{$('#grid').innerHTML=P.filter(p=>filter==='הכל'||p.cat===filter).map(p=>`<article class="card"><button class="pic" data-pd="${p.id}" aria-label="פרטים: ${p.name}">${p.tag?`<span class="tag">${p.tag}</span>`:''}${ico[p.ico]}</button><div class="body"><h3>${p.name}</h3><div class="meta"><span>מק״ט ${p.sku}</span><span class="stock">${p.cat==="שירותים"?"זמין לתיאום":"במלאי"}</span></div><p>${p.short}</p><p class="fit"><b>מתאים ל:</b> ${p.fit}</p><button class="more" data-pd="${p.id}">מפרט, מיקום ותחזוקה</button><div class="row"><span class="price">${p.unit==="החל מ־"?"החל מ־":""}${nis(p.price)}${p.unit&&p.unit!=="החל מ־"?` <small style="font-weight:500;font-size:14px">${p.unit}</small>`:""}</span><button class="add" data-add="${p.id}">${p.cat==="שירותים"?"להזמנה":"הוסף לעגלה"}</button></div></div></article>`).join('')};
 const SIT=[
  ['רכב חשמלי והיברידי נטען',['עמדת טעינה ביתית מתקין חשמלאי מוסמך, על מעגל נפרד עם מפסק פחת מתאים.','לא טוענים בכבל מאריך ולא בשקע רגיל לאורך זמן.','מטף רכב מכבה שריפה שרק מתחילה בתא הנוסעים או בתא המנוע, אבל לא את הסוללה.','בחניה סגורה: גלאי חום ומטף 6 ק״ג.'],'אם עולה עשן מהסוללה: מתרחקים מהרכב ומתקשרים ל־102. הסוללה יכולה להידלק שוב גם אחרי שעות.'],
  ['אופניים וקורקינט חשמליים',['זה אחד הגורמים המובילים לשריפות בבתים בישראל בשנים האחרונות.','טוענים רק עם המטען המקורי, לא בלילה בלי השגחה ולא ליד דלת היציאה.','מתקינים גלאי עשן מעל מקום הטעינה ושמים לידו מטף AVD לסוללות ליתיום.','סוללה שנפלה, התנפחה או מתחממת: מפסיקים להשתמש בה.'],'מטף אבקה רגיל לא מצליח לעצור שריפה של סוללת ליתיום.'],
@@ -482,11 +666,11 @@ let view='cart',pdId=null;
 const renderPanel=()=>{
  const t=totals(),pn=$('#panel');pn.classList.toggle('wide',view==='pd');
  const hd=h=>`<header><h2 id="dtitle">${h}</h2><button class="x" data-close aria-label="סגור">×</button></header>`;
- if(view==='pd'){const p=find(pdId);pn.innerHTML=hd(p.name)+`<div class="scrollp pd"><div class="big">${ico[p.ico]}</div><p style="margin-top:0">${p.short}</p><dl>${p.spec.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><section><h4>למי זה מתאים</h4><p>${p.fit}</p></section><section><h4>איפה מתקינים</h4><p>${p.where}</p></section><section><h4>לא מתאים ל</h4><p>${p.not}</p></section><section><h4>תחזוקה</h4><p>${p.care}</p></section></div><div class="sum"><div class="tot"><span>${nis(p.price)}</span></div><button class="pay" data-add="${p.id}">הוסף לעגלה</button></div>`;return}
+ if(view==='pd'){const p=find(pdId);pn.innerHTML=hd(p.name)+`<div class="scrollp pd"><div class="big">${ico[p.ico]}</div><p style="margin-top:0">${p.short}</p><div class="pdx"><div><b>מק״ט</b>${p.sku}</div><div><b>${p.cat==="שירותים"?"מועד אפשרי":"הגעה משוערת"}</b>${delTxt()}</div><div><b>אחריות</b>${p.war}</div></div><section><h4>${p.cat==="שירותים"?"מה כלול":"מה בקופסה"}</h4><p>${p.box}</p></section><dl>${p.spec.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl><section><h4>למי זה מתאים</h4><p>${p.fit}</p></section><section><h4>איפה מתקינים</h4><p>${p.where}</p></section><section><h4>לא מתאים ל</h4><p>${p.not}</p></section><section><h4>תחזוקה</h4><p>${p.care}</p></section></div><div class="sum"><div class="tot"><span>${nis(p.price)}</span></div><button class="pay" data-add="${p.id}">הוסף לעגלה</button></div>`;return}
  if(view==='done'){pn.innerHTML=hd('ההזמנה התקבלה')+`<div class="done">${ico.sub}<h2>תודה!</h2><p>זו הזמנת דמו, ולכן לא בוצע חיוב. בחנות האמיתית הלקוח עובר כאן לדף התשלום של משולם, ואחרי התשלום מקבל מספר הזמנה ומייל אישור.</p><button class="cta" data-close>חזרה לחנות</button></div>`;return}
  if(view==='checkout'){pn.innerHTML=hd('פרטי משלוח')+`<div class="scrollp"><form id="co"><label class="f">שם מלא<input id="c-name" required autocomplete="name"></label><label class="f">טלפון<input id="c-tel" required type="tel" inputmode="tel" autocomplete="tel"></label><label class="f">אימייל<input id="c-mail" required type="email" autocomplete="email"></label><div class="two"><label class="f">עיר<input id="c-city" required autocomplete="address-level2"></label><label class="f">רחוב ומספר<input id="c-st" required autocomplete="street-address"></label></div><label class="f">התקנה<select id="c-inst"><option>בלי התקנה, אתקין בעצמי</option><option>מעוניין בהצעה להתקנה של טכנאי</option></select></label><div class="note">בלחיצה על הכפתור עוברים לדף התשלום המאובטח של משולם, שבו אפשר לשלם בכרטיס אשראי, ב־Bit, ב־Apple Pay או ב־Google Pay. פרטי האשראי לא נשמרים באתר.</div><div class="sum" style="padding:0;border:0"><div class="tot"><span>לתשלום</span><span>${nis(t.total)}</span></div></div><button class="pay" type="submit">מעבר לתשלום (דמו)</button><button type="button" class="more" data-back>חזרה לעגלה</button></form></div>`;
   $('#co').addEventListener('submit',e=>{e.preventDefault();cart={};save();renderCount();view='done';renderPanel()});return}
- const rows=Object.entries(cart).map(([id,q])=>{const p=find(id);return`<div class="it"><div class="mini">${ico[p.ico]}</div><div><b style="font-size:15px">${p.name}</b><div class="qty"><button data-dec="${id}" aria-label="הפחת">−</button><span>${q}</span><button data-inc="${id}" aria-label="הוסף">+</button></div></div><span class="price" style="font-size:16px">${nis(p.price*q)}${p.unit&&p.unit!=='החל מ־'?' '+p.unit:''}</span></div>`}).join('');
+ const rows=Object.entries(cart).map(([id,q])=>{const p=find(id);if(!p)return'';return`<div class="it"><div class="mini">${p.svg||ico[p.ico]}</div><div><b style="font-size:15px">${p.name}</b><div class="qty"><button data-dec="${id}" aria-label="הפחת">−</button><span>${q}</span><button data-inc="${id}" aria-label="הוסף">+</button></div></div><span class="price" style="font-size:16px">${nis(p.price*q)}${p.unit&&p.unit!=='החל מ־'?' '+p.unit:''}</span></div>`}).join('');
  const left=Math.max(0,299-t.goods),pct=Math.min(100,t.goods/299*100);
  pn.innerHTML=hd('העגלה שלך')+`<div class="scrollp">${rows||'<div class="empty">העגלה ריקה. אפשר להתחיל מהשאלון "מה הבית שלי צריך".</div>'}</div><div class="sum"><div class="ship">${t.goods===0?'':left?`עוד ${nis(left)} למשלוח חינם`:'יש לך משלוח חינם'}</div><div class="bar"><i style="width:${pct}%"></i></div><div><span>סכום ביניים</span><span>${nis(t.sub)}</span></div><div><span>משלוח</span><span>${t.ship?nis(t.ship):'חינם'}</span></div><div class="tot"><span>סה״כ</span><span>${nis(t.total)}</span></div><button class="pay" data-checkout ${t.n?'':'disabled'}>המשך לתשלום</button></div>`};
 const open=v=>{view=v;renderPanel();$('#sheet').classList.add('open');$('#panel .x')?.focus()};
@@ -512,6 +696,34 @@ $('#w-flags').addEventListener('change',e=>{const k=e.target.dataset.f;if(k){W.f
 $('#shade').addEventListener('click',close);
 $('#bizf').addEventListener('submit',e=>{e.preventDefault();$('#b-ok').hidden=false;e.target.querySelector('button[type=submit]').disabled=true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+let sgFilter='הכל';
+const sgFams=['הכל',...Object.keys(SF)];
+const optSizes=(s,cur)=>`${s.p?`<optgroup label="סמל בלבד (ריבועי)">${SZ.sq.map(z=>`<option value="sq|${z[0]}" ${cur==='sq|'+z[0]?'selected':''}>${z[0]} ס״מ</option>`).join('')}</optgroup>`:''}<optgroup label="${s.p?'סמל וטקסט (מלבני)':'טקסט (מלבני)'}">${SZ.rc.map(z=>`<option value="rc|${z[0]}" ${cur==='rc|'+z[0]?'selected':''}>${z[0]} ס״מ</option>`).join('')}</optgroup>`;
+const optMats=(f,cur)=>mats(f).map(m=>`<option value="${m[0]}" ${cur===m[0]?'selected':''}>${m[1]}</option>`).join('');
+const renderSgChips=()=>{$('#sgchips').innerHTML=sgFams.map(f=>`<button aria-pressed="${f===sgFilter}" data-sgf="${f}">${f==='הכל'?'הכל':SF[f].n}</button>`).join('')};
+const sgCard=s=>{const c=sgSel[s.id];return`<article class="sg" data-sgid="${s.id}"><div class="sgpic">${signSVG(s,c.fmt)}</div><h3>${s.n}</h3><small>${SF[s.f].n}${s.code?' · ISO 7010 '+s.code:''}</small><div class="sgopt"><select aria-label="גודל" data-sgs="${s.id}">${optSizes(s,c.fmt+'|'+c.size)}</select><select aria-label="חומר" data-sgm="${s.id}">${optMats(s.f,c.mat)}</select></div><div class="row"><span class="price">${nis(sgPrice(c.fmt,c.size,c.mat))}</span><button class="add" data-sg="${s.id}">הוסף לעגלה</button></div></article>`};
+const renderSigns=()=>{$('#sggrid').innerHTML=SG.filter(s=>sgFilter==='הכל'||s.f===sgFilter).map(sgCard).join('')};
+const SK=[
+ {n:'ערכת שילוט למשרד או לחנות',d:'עד כ־200 מ״ר וקומה אחת',it:[['exit','rc','30×15','glow',1],['exitR','rc','30×15','glow',2],['ext','sq','20×20','glow',2],['aid','sq','20×20','pvc',1],['nosmoke','sq','20×20','pvc',1],['elec','sq','15×15','vinyl',1],['panel','rc','30×15','pvc',1]]},
+ {n:'ערכת שילוט לחדר מדרגות בבניין',d:'לכל קומה. מזמינים כמות לפי מספר הקומות',it:[['exit','rc','30×15','glow',1],['stairs','rc','30×15','glow',1],['ext','sq','20×20','glow',1],['reel','sq','20×20','glow',1],['nolift','rc','30×15','pvc',1],['firedoor','rc','30×15','pvc',1],['mamak','rc','40×20','pvc',1]]},
+ {n:'ערכת שילוט למחסן או לסדנה',d:'כולל שלטי אזהרה וחובה',it:[['exit','rc','30×15','glow',2],['ext','sq','20×20','glow',2],['reel','sq','20×20','glow',1],['flam','sq','20×20','pvc',1],['gascyl','sq','20×20','pvc',1],['noflame','sq','20×20','pvc',1],['nosmoke','sq','20×20','pvc',1],['eyes','sq','20×20','pvc',1],['assembly','rc','40×20','alu',1]]}
+];
+const renderSK=()=>{$('#sgkits').innerHTML=SK.map((k,i)=>{const sum=k.it.reduce((a,[id,f,z,m,q])=>a+sgPrice(f,z,m)*q,0);return`<article class="kit"><h3 style="font-size:20px">${k.n}</h3><small style="color:var(--mute)">${k.d}</small><ul>${k.it.map(([id,f,z,m,q])=>`<li>${q}× ${SG.find(s=>s.id===id).n}, ${z} ס״מ, ${MAT.find(x=>x[0]===m)[1]}</li>`).join('')}</ul><div class="row"><span class="price">${nis(sum)}</span><button class="add" data-sk="${i}">הוסף ערכה לעגלה</button></div></article>`}).join('')};
+const CU={f:'I',fmt:'rc',size:'40×20',mat:'pvc'};
+$('#cu-f').innerHTML=Object.entries(SF).map(([k,v])=>`<option value="${k}" ${k===CU.f?'selected':''}>${v.n}</option>`).join('');
+$('#cu-s').innerHTML=SZ.rc.map(z=>`<option ${z[0]===CU.size?'selected':''}>${z[0]}</option>`).join('');
+const renderCU=()=>{const t=($('#cu-t').value.trim()||'הטקסט שלכם').replace(/~/g,'-');if(!mats(CU.f).some(m=>m[0]===CU.mat))CU.mat='pvc';$('#cu-m').innerHTML=optMats(CU.f,CU.mat);const s={f:CU.f,t:t.length>16?(()=>{const w=t.split(' '),h=Math.ceil(w.length/2);return w.slice(0,h).join(' ')+'|'+w.slice(h).join(' ')})():t,p:null};$('#cu-v').innerHTML=signSVG(s,'rc');$('#cu-p').textContent=nis(sgPrice('rc',CU.size,CU.mat));return s};
+$('#cust').addEventListener('input',e=>{if(e.target.id==='cu-f')CU.f=e.target.value;if(e.target.id==='cu-s')CU.size=e.target.value;if(e.target.id==='cu-m')CU.mat=e.target.value;renderCU()});
+$('#cust').addEventListener('submit',e=>{e.preventDefault();const s=renderCU();const k=sgKey('custom.'+CU.f+'.'+encodeURIComponent(s.t),'rc',CU.size,CU.mat);cart[k]=(cart[k]||0)+1;save();renderCount();toast('נוסף לעגלה: שלט בהתאמה אישית')});
+$('#sggrid').addEventListener('change',e=>{const sid=e.target.dataset.sgs||e.target.dataset.sgm;if(!sid)return;const c=sgSel[sid];if(e.target.dataset.sgs){const[f,z]=e.target.value.split('|');c.fmt=f;c.size=z}else c.mat=e.target.value;const card=e.target.closest('.sg'),s=SG.find(x=>x.id===sid);card.querySelector('.sgpic').innerHTML=signSVG(s,c.fmt);card.querySelector('.price').textContent=nis(sgPrice(c.fmt,c.size,c.mat))});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sgf){sgFilter=b.dataset.sgf;renderSgChips();renderSigns()}
+ else if(b.dataset.sg){const c=sgSel[b.dataset.sg],k=sgKey(b.dataset.sg,c.fmt,c.size,c.mat);cart[k]=(cart[k]||0)+1;save();renderCount();toast('נוסף לעגלה: '+find(k).name)}
+ else if(b.dataset.sk){SK[+b.dataset.sk].it.forEach(([id,f,z,m,q])=>{const k=sgKey(id,f,z,m);cart[k]=(cart[k]||0)+q});save();renderCount();toast('הערכה נוספה לעגלה')}
+});
+$('#tr-del').textContent='הזמנה היום מגיעה '+delTxt();
+renderSgChips();renderSigns();renderSK();renderCU();
 renderChips();renderGrid();renderW();renderCount();
 }
 </script>
