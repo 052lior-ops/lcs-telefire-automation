@@ -191,8 +191,10 @@ footer p{margin:4px 0;font-size:15px}
 .scrollp{flex:1;overflow:auto;padding:16px 20px}
 @media(max-width:600px){.card .pic{aspect-ratio:4/3}}
 .card .pic img{position:absolute;top:6%;bottom:6%;left:0;right:0;margin:auto;height:88%;width:auto;max-width:88%;object-fit:contain;z-index:1;mix-blend-mode:multiply}
-.big img{height:92%;max-width:80%;object-fit:contain;mix-blend-mode:multiply}
-.mini img{width:90%;height:90%;object-fit:contain;mix-blend-mode:multiply;border-radius:6px}
+.pd .big{position:relative;overflow:hidden}
+.pd .big img{position:absolute;inset:0;margin:auto;max-height:90%;max-width:84%;width:auto;height:auto;object-fit:contain;mix-blend-mode:multiply}
+.card .pic:has(img),.pd .big:has(img),.mini:has(img){background:radial-gradient(ellipse at 50% 30%,#fff 0,#f1efea 75%)}
+.mini img{max-width:90%;max-height:90%;object-fit:contain;mix-blend-mode:multiply;border-radius:6px}
 .pd .big{background:var(--soft);border-radius:12px;height:200px;display:grid;place-items:center;margin-bottom:14px}
 .pd .big svg{height:80%;width:50%}
 .pd dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0 0 14px;font-size:15px}
